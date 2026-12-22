@@ -1,5 +1,7 @@
 package app.dowidget.screens
 
+import app.dowidget.shell.OpenTarget
+import app.dowidget.shell.ShellNav
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -134,6 +136,32 @@ fun WidgetTab(padding: PaddingValues) {
     }
     val placement = if (reorder && !motion.reduce) motion.gentle<IntOffset>() else null
 
+    // A widget tap on Home ("widget:makan", or just the widget's id) lands here: clear the filter, open that
+    // card and bring it into view. The KMT sheet is opened by MainActivity's overlay, so only cards are handled.
+    LaunchedEffect(Unit) {
+        ShellNav.widgetTabRequests.collect { target ->
+            when (target) {
+                is OpenTarget.WidgetCard -> {
+                    query = ""
+                    categoryName = null
+                    openId = target.widgetId
+                    ShellNav.consumeWidgetTabRequest(target)
+                    val index = WidgetCatalog.all.indexOfFirst { it.id == target.widgetId }
+                    // title, KMT banner, search and chips come before the cards.
+                    if (index >= 0) {
+                        delay(80L) // let the unfiltered list compose first
+                        listState.animateScrollToItem(HeaderItems + index)
+                    }
+                }
+                OpenTarget.KmtScan -> {
+                    ShellNav.consumeWidgetTabRequest(target)
+                    kmtOpen = true
+                }
+                else -> Unit
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -226,6 +254,9 @@ fun WidgetTab(padding: PaddingValues) {
         )
     }
 }
+
+/** List items above the first widget card: title, KMT banner, search, category chips. */
+private const val HeaderItems = 4
 
 /** Scrolls just enough that a freshly opened card ends above the nav, without pushing its top off screen. */
 private suspend fun reveal(state: LazyListState, key: Any, motion: DoMotion) {

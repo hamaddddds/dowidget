@@ -73,7 +73,7 @@ object Samples {
             rain = rain,
             air = AirQuality(aqi = 92, pm25 = 31.5, label = "Sedang"),
             nextHoliday = Holidays.next(Jakarta.dateIso(nowMillis)),
-            quake = Quake(4.8, "85 km BaratDaya Kab. Sukabumi", 10, nowMillis - 3 * 60 * MIN, true),
+            quake = Quake(4.8, "85 km Barat Daya Kab. Sukabumi", 10, nowMillis - 3 * 60 * MIN, true),
             tj = TjInfo("Dukuh Atas", listOf("1", "1B", "6B"), 6),
             card = card,
             weekFareRupiah = 18_000,

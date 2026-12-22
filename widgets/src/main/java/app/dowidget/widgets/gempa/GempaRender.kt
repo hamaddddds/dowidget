@@ -16,7 +16,7 @@ internal object GempaRender {
 
     val cases: List<RenderCase> = listOf(
         RenderCase("gempa", "recent", sizes) {
-            GempaContent(snap(Quake(4.8, "85 km BaratDaya Kab. Sukabumi", 10, RenderClock.NOW - 3 * 60 * MIN, true)), RenderClock.NOW)
+            GempaContent(snap(Quake(4.8, "85 km Barat Daya Kab. Sukabumi", 10, RenderClock.NOW - 3 * 60 * MIN, true)), RenderClock.NOW)
         },
         RenderCase("gempa", "strong", sizes) {
             GempaContent(snap(Quake(6.2, "Laut Banda, 210 km Tenggara Maluku Barat Daya", 120, RenderClock.NOW - 25 * MIN, false)), RenderClock.NOW)

@@ -89,9 +89,10 @@ internal object ExtrasParsers {
         return Quake(mag, cleanRegion(g.wilayah), depth, at, felt)
     }
 
-    /** "Pusat gempa berada di laut 85 km BaratDaya Kab. Sukabumi" -> "85 km BaratDaya Kab. Sukabumi". */
+    /** "Pusat gempa berada di laut 85 km BaratDaya Kab. Sukabumi" -> "85 km Barat Daya Kab. Sukabumi". */
     fun cleanRegion(w: String): String {
-        val t = w.trim()
+        // BMKG glues the compass words ("BaratDaya", "TimurLaut"); split them so the widget reads naturally.
+        val t = w.trim().replace(Regex("(Barat|Timur)(Daya|Laut)"), "$1 $2")
         val lower = t.lowercase(Locale.ROOT)
         val prefixes = listOf("pusat gempa berada di laut ", "pusat gempa berada di darat ", "pusat gempa berada di ")
         for (p in prefixes) if (lower.startsWith(p)) return t.substring(p.length).trim()

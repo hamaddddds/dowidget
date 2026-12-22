@@ -444,9 +444,12 @@ private fun DeparturesBox(ui: KrlUi, now: Long, modifier: GlanceModifier, boxW: 
 
 // ---------------------------------------------------------------- sizes (one train to show)
 
-/** Second line under a live countdown: the departure clock; under a static clock hero: how long ("1j 5m" / "Besok"). */
+/**
+ * Second line under a live countdown: "Berangkat 12.27" (the word keeps the ticking "06.59" from reading as a
+ * clock time, since the Indonesian locale writes both with a dot); under a static clock hero: how long ("1j 5m" / "Besok").
+ */
 private fun secondary(ui: KrlUi): String = when {
-    KrlRemote.isLive(ui) -> ui.time
+    KrlRemote.isLive(ui) -> "Berangkat ${ui.time}"
     ui.mode == KrlMode.Later -> ui.laterDayWord
     else -> minutesText(ui.msLeft)
 }

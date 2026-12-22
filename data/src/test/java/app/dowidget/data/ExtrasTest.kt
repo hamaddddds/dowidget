@@ -54,7 +54,7 @@ class ExtrasTest {
         assertNotNull(q)
         assertEquals(4.8, q!!.magnitude, 1e-9)
         assertEquals(10, q.depthKm)
-        assertEquals("85 km BaratDaya Kab. Sukabumi", q.region)
+        assertEquals("85 km Barat Daya Kab. Sukabumi", q.region)
         assertTrue(q.felt)
         assertEquals(ZonedDateTime.of(2026, 12, 22, 7, 12, 33, 0, Jakarta.zone).toInstant().toEpochMilli(), q.atMillis)
     }
