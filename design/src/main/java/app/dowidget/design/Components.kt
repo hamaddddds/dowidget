@@ -31,12 +31,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +54,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
@@ -71,7 +72,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,6 +90,12 @@ object DoDimens {
     val IconTile = 40.dp        // colored icon tile in a list row
 }
 
+/** Shapes and styles built once, so no component allocates them on every recomposition. */
+private val CardShape = RoundedCornerShape(DoDimens.CardRadius)
+private val SheetShape = RoundedCornerShape(topStart = DoDimens.SheetRadius, topEnd = DoDimens.SheetRadius)
+private val ChipTextStyle: TextStyle = DoType.Default.subhead.copy(fontWeight = FontWeight.SemiBold)
+private val SectionLabelStyle: TextStyle = DoType.Default.footnote.copy(fontWeight = FontWeight.SemiBold)
+
 // ---------------------------------------------------------------------------------------------
 // Icons
 
@@ -102,11 +108,12 @@ fun PhIcon(
     tint: Color = DoTheme.colors.ink,
     size: Dp = 22.dp,
 ) {
+    val filter = remember(tint) { ColorFilter.tint(tint) }
     Image(
         painter = painterResource(res),
         contentDescription = contentDescription,
         modifier = modifier.size(size),
-        colorFilter = ColorFilter.tint(tint),
+        colorFilter = filter,
     )
 }
 
@@ -206,7 +213,7 @@ fun DoCard(
     Column(
         modifier = modifier
             .then(if (onClick != null) Modifier.bounceClick(pressedScale = 0.98f, onClick = onClick) else Modifier)
-            .clip(RoundedCornerShape(DoDimens.CardRadius))
+            .clip(CardShape)
             .background(color)
             .animateContentSize(animationSpec = motion.gentle())
             .padding(contentPadding),
@@ -230,15 +237,14 @@ fun DoToggle(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
 
-    val track by animateColorAsState(if (checked) Palette.Green else colors.box2, motion.fade(), label = "track")
-    val thumbWidth by animateDpAsState(if (pressed) 33.dp else 27.dp, motion.snappy(), label = "thumbW")
+    // All three animate in the draw phase only: no recomposition while the thumb travels.
+    val track = animateColorAsState(if (checked) Palette.Green else colors.box2, motion.fade(), label = "track")
+    val thumbWidth = animateDpAsState(if (pressed) 33.dp else 27.dp, motion.snappy(), label = "thumbW")
     val position = animateFloatAsState(if (checked) 1f else 0f, motion.spring(), label = "thumbX")
 
     Box(
         modifier = modifier
             .size(width = 51.dp, height = 31.dp)
-            .clip(CircleShape)
-            .background(track)
             .toggleable(
                 value = checked,
                 interactionSource = interaction,
@@ -249,20 +255,20 @@ fun DoToggle(
                     onCheckedChange(on)
                 },
             )
-            .padding(2.dp),
-    ) {
-        Box(
-            Modifier
-                .offset {
-                    val travel = (47.dp - thumbWidth).roundToPx()
-                    IntOffset((travel * position.value).toInt(), 0)
-                }
-                .width(thumbWidth)
-                .height(27.dp)
-                .clip(CircleShape)
-                .background(Color.White),
-        )
-    }
+            .drawBehind {
+                drawRoundRect(color = track.value, cornerRadius = CornerRadius(size.height / 2f))
+                val pad = 2.dp.toPx()
+                val thumbH = size.height - pad * 2f
+                val thumbW = thumbWidth.value.toPx()
+                val travel = size.width - pad * 2f - thumbW
+                drawRoundRect(
+                    color = Color.White,
+                    topLeft = Offset(pad + travel * position.value, pad),
+                    size = Size(thumbW, thumbH),
+                    cornerRadius = CornerRadius(thumbH / 2f),
+                )
+            },
+    )
 }
 
 /** Pill chip. Selected = ink fill with bg-colored text (the strongest, most solid state). */
@@ -276,7 +282,7 @@ fun DoChip(
 ) {
     val colors = DoTheme.colors
     val motion = DoTheme.motion
-    val bg by animateColorAsState(if (selected) colors.ink else unselectedColor, motion.fade(), label = "chipBg")
+    val bg = animateColorAsState(if (selected) colors.ink else unselectedColor, motion.fade(), label = "chipBg")
     val fg by animateColorAsState(if (selected) colors.bg else colors.ink, motion.fade(), label = "chipFg")
     Box(
         modifier = modifier
@@ -284,13 +290,13 @@ fun DoChip(
             .bounceClick(onClick = onClick)
             .heightIn(min = DoDimens.ChipHeight)
             .clip(CircleShape)
-            .background(bg)
+            .drawBehind { drawRect(bg.value) }
             .padding(horizontal = 16.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            style = DoTheme.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+            style = ChipTextStyle,
             color = fg,
             maxLines = 1,
         )
@@ -340,7 +346,7 @@ fun DoSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = state,
-        shape = RoundedCornerShape(topStart = DoDimens.SheetRadius, topEnd = DoDimens.SheetRadius),
+        shape = SheetShape,
         containerColor = colors.card,
         contentColor = colors.ink,
         tonalElevation = 0.dp,
@@ -404,7 +410,7 @@ fun LargeTitle(
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = DoTheme.type.footnote.copy(fontWeight = FontWeight.SemiBold),
+        style = SectionLabelStyle,
         color = DoTheme.colors.ink2,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

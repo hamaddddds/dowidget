@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tumpuk card corner radius. Android 12+ uses the launcher's own widget radius (values-v31). -->
+    <dimen name="tumpuk_radius">22dp</dimen>
+</resources>

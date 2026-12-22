@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DoWidget" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+    <!-- Light by default; values-night/themes.xml has the dark twin. The window color matches the app
+         background (DoColors bg) so nothing flashes black in light mode. DoTheme updates the window
+         background and bar icons at runtime when ham flips the theme in the app. -->
+    <style name="Theme.DoWidget" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/do_window_bg</item>
+        <item name="android:colorBackground">@color/do_window_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
     <style name="Theme.DoWidget.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#0B78BD</item>

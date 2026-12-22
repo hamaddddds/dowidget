@@ -20,7 +20,7 @@ import kotlin.coroutines.cancellation.CancellationException
 /** Re-renders every placed DoWidget widget. Call after a fresh snapshot is stored or a setting changes. */
 object WidgetUpdater {
 
-    /** Every Glance widget in [WidgetCatalog]. */
+    /** Every Glance widget in [WidgetCatalog]: all 10. KRL and Tumpuk go through [KrlTicker.bump]. */
     private fun all(): List<GlanceAppWidget> = listOf(
         KrlWidget(), TumpukWidget(), PayungWidget(), TjWidget(), MakanWidget(),
         OngkosWidget(), UdaraWidget(), LiburWidget(), GempaWidget(), KartuWidget(),
@@ -28,19 +28,43 @@ object WidgetUpdater {
 
     suspend fun updateAll(context: Context) {
         val app = context.applicationContext
-        // KRL and Tumpuk: bump their tick so a running Glance session recomposes with a fresh "now".
-        // Tumpuk's cards are RemoteCollectionItems (12+) or flipper children (<12) built inline, so a
-        // re-render is how its collection is refreshed; no notifyAppWidgetViewDataChanged needed.
-        KrlTicker.bump(app)
+        var krlDone = false
         for (widget in all()) {
-            if (widget is KrlWidget || widget is TumpukWidget) continue
             try {
-                widget.updateAll(app)
+                if (widget is KrlWidget || widget is TumpukWidget) {
+                    // Both at once: bump writes a fresh tick into their Glance state, so a running session
+                    // recomposes with a fresh "now". Tumpuk's cards are built inline, so a re-render refreshes them.
+                    if (!krlDone) {
+                        krlDone = true
+                        KrlTicker.bump(app)
+                    }
+                } else {
+                    widget.updateAll(app)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // One broken widget must not stop the others.
             }
+        }
+        // New data means new departures: re-arm the KRL ticker now, even if the Glance render is delayed.
+        try {
+            KrlTicker.rearm(app)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The next render arms it.
+        }
+    }
+
+    /** Re-renders only KRL and Tumpuk (the cheap path for the clock, a route swap, a card scan). */
+    suspend fun updateKrl(context: Context) {
+        try {
+            KrlTicker.bump(context.applicationContext)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Never crash a caller over a widget.
         }
     }
 

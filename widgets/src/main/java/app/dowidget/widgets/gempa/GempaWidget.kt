@@ -28,41 +28,41 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.TextAlign
+import androidx.glance.unit.ColorProvider
 import app.dowidget.data.Quake
 import app.dowidget.data.WidgetSnapshot
 import app.dowidget.design.R
-import app.dowidget.widgets.ResponsiveSizes
+import app.dowidget.widgets.WidgetSize
 import app.dowidget.widgets.bucketFor
-import app.dowidget.widgets.payung.kit.GCompact
-import app.dowidget.widgets.payung.kit.GEmpty
-import app.dowidget.widgets.payung.kit.GFrame
-import app.dowidget.widgets.payung.kit.GIcon
-import app.dowidget.widgets.payung.kit.GInk
-import app.dowidget.widgets.payung.kit.GText
-import app.dowidget.widgets.payung.kit.W5Colors
-import app.dowidget.widgets.payung.kit.W5Fmt
-import app.dowidget.widgets.payung.kit.accentInkP
-import app.dowidget.widgets.payung.kit.accentP
-import app.dowidget.widgets.payung.kit.boxP
-import app.dowidget.widgets.payung.kit.groundP
-import app.dowidget.widgets.payung.kit.gsp
-import app.dowidget.widgets.payung.kit.isCompact
-import app.dowidget.widgets.payung.kit.isWide
-import app.dowidget.widgets.payung.kit.loadSnapshot
-import app.dowidget.widgets.payung.kit.onAccentP
-import app.dowidget.widgets.payung.kit.openAppAction
-import app.dowidget.widgets.payung.kit.snapshotUpdates
+import app.dowidget.widgets.kartu.A6Colors
+import app.dowidget.widgets.kartu.A6Compact
+import app.dowidget.widgets.kartu.A6Empty
+import app.dowidget.widgets.kartu.A6Fmt
+import app.dowidget.widgets.kartu.A6Frame
+import app.dowidget.widgets.kartu.A6Header
+import app.dowidget.widgets.kartu.A6Ink
+import app.dowidget.widgets.kartu.A6Text
+import app.dowidget.widgets.kartu.A6Type
+import app.dowidget.widgets.kartu.a6LoadSnapshot
+import app.dowidget.widgets.kartu.a6OpenApp
+import app.dowidget.widgets.kartu.a6Updates
+import app.dowidget.widgets.kartu.a6sp
+import app.dowidget.widgets.kartu.accentInkP
+import app.dowidget.widgets.kartu.accentP
+import app.dowidget.widgets.kartu.boxP
+import app.dowidget.widgets.kartu.groundP
+import app.dowidget.widgets.kartu.onAccentP
 
-/** Gempa: latest BMKG quake. Magnitude big, region, depth, time ago; "Terasa" when it was felt. */
+/** Gempa: latest BMKG quake. Magnitude as the hero, region, depth, time; "Dirasakan" when it was felt. */
 class GempaWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode = SizeMode.Responsive(ResponsiveSizes)
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val initial = loadSnapshot(context)
-        val updates = snapshotUpdates(context)
+        val initial = a6LoadSnapshot(context)
+        val updates = a6Updates(context)
         provideContent {
             val snap by updates.collectAsState(initial = initial)
-            GempaGlance(snap)
+            GempaContent(snap, System.currentTimeMillis())
         }
     }
 }
@@ -72,68 +72,125 @@ class GempaWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 internal object GempaLogic {
-    val fam = W5Colors.Gempa
-    const val EMPTY = "Belum ada data gempa"
-    fun mag(q: Quake): String = W5Fmt.oneDecimal(q.magnitude)
+    val fam = A6Colors.Gempa
+    const val EMPTY = "Belum ada data"
+    const val EMPTY_CHIP = "Buka app"
+    fun mag(q: Quake): String = A6Fmt.fixedOne(q.magnitude)
     fun strong(q: Quake): Boolean = q.magnitude >= 5.0
-    fun label(q: Quake): String = if (q.felt) "Terasa" else "Gempa"
+    fun label(q: Quake): String = if (q.felt) "Dirasakan" else "Gempa terkini"
+    fun depth(q: Quake): String = "${q.depthKm} km"
+
+    /** Label/value rows of the stats box, most useful first. */
+    fun stats(q: Quake, now: Long): List<Pair<String, String>> = listOf(
+        "Kedalaman" to depth(q),
+        "Kapan" to A6Fmt.ago(q.atMillis, now),
+        "Jam" to A6Fmt.clock(q.atMillis) + " WIB",
+    )
 }
 
+/** The real widget content, data in (no DoData, no clock, no network here). */
 @Composable
-private fun GempaGlance(snap: WidgetSnapshot) {
+internal fun GempaContent(snap: WidgetSnapshot, now: Long) {
     val fam = GempaLogic.fam
-    val context = LocalContext.current
-    val bucket = bucketFor(LocalSize.current)
-    val click = openAppAction(context, "gempa")
+    val size = LocalSize.current
+    val bucket = bucketFor(size)
+    val click = a6OpenApp(LocalContext.current, "gempa")
     val q = snap.quake
     if (q == null) {
-        GEmpty(bucket, fam, click, R.drawable.ph_wave_sine, GempaLogic.EMPTY)
+        A6Empty(bucket, size, fam.groundP, click, R.drawable.ph_wave_sine, fam.accentP, fam.onAccentP, GempaLogic.EMPTY, GempaLogic.EMPTY_CHIP)
         return
     }
-    val now = System.currentTimeMillis()
-    if (bucket.isCompact()) {
-        GCompact(bucket, fam.groundP, click, R.drawable.ph_wave_sine, fam.accentP, fam.onAccentP,
-            "M" + GempaLogic.mag(q), q.region)
+    val magInk = if (GempaLogic.strong(q)) fam.accentInkP else A6Ink.ink
+    val labelInk = if (q.felt) fam.accentInkP else A6Ink.ink2
+    if (A6Type.compact(bucket)) {
+        A6Compact(
+            bucket, size, fam.groundP, click, R.drawable.ph_wave_sine, fam.accentP, fam.onAccentP,
+            "M" + GempaLogic.mag(q), q.region, magInk, A6Ink.ink2,
+            trailing = { A6Text(A6Fmt.agoShort(q.atMillis, now), a6sp(A6Type.LABEL), A6Ink.ink2, FontWeight.Bold, align = TextAlign.End) },
+        )
         return
     }
-    val wide = bucket.isWide()
-    GFrame(fam.groundP, click) {
-        Row(modifier = GlanceModifier.fillMaxSize()) {
-            Column(modifier = (if (wide) GlanceModifier.width(112.dp) else GlanceModifier.fillMaxWidth()).fillMaxHeight()) {
-                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    GIcon(R.drawable.ph_wave_sine, 16.dp, fam.accentP)
-                    Spacer(GlanceModifier.width(6.dp))
-                    GText(GempaLogic.label(q), gsp(12f), if (q.felt) fam.accentInkP else GInk.ink2, FontWeight.Bold, modifier = GlanceModifier.defaultWeight())
-                    if (!wide) GText(W5Fmt.agoShort(q.atMillis, now), gsp(12f), GInk.ink2)
+    val pad = A6Type.padDp(bucket)
+    val innerW = size.width.value - 2 * pad
+    val innerH = size.height.value - 2 * pad
+    A6Frame(fam.groundP, click, pad.dp) {
+        when (bucket) {
+            WidgetSize.S4x2 -> {
+                // Header, then two balanced columns (magnitude | stats box), region footer.
+                val roomy = innerH >= 120f
+                Column(modifier = GlanceModifier.fillMaxSize()) {
+                    A6Header(R.drawable.ph_wave_sine, fam.accentP, GempaLogic.label(q), labelInk, A6Fmt.agoShort(q.atMillis, now))
+                    Spacer(GlanceModifier.height(8.dp))
+                    Row(modifier = GlanceModifier.defaultWeight().fillMaxWidth()) {
+                        Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight(), contentAlignment = Alignment.Center) {
+                            MagHero(GempaLogic.mag(q), A6Type.fit(A6Type.hero(size.height.value), "M4,8", (innerW - 12f) / 2f), magInk)
+                        }
+                        Spacer(GlanceModifier.width(12.dp))
+                        Column(
+                            modifier = GlanceModifier.defaultWeight().fillMaxHeight().cornerRadius(14.dp).background(fam.boxP)
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        ) {
+                            val rows = GempaLogic.stats(q, now).take(if (roomy) 3 else 2)
+                            rows.forEachIndexed { i, (label, value) ->
+                                if (i > 0) Spacer(GlanceModifier.defaultWeight())
+                                StatRow(label, value)
+                            }
+                        }
+                    }
+                    Spacer(GlanceModifier.height(8.dp))
+                    A6Text(q.region, a6sp(A6Type.LABEL), A6Ink.ink, FontWeight.Bold)
                 }
-                Spacer(GlanceModifier.height(2.dp))
-                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                    GText("M", gsp(15f, 1f), GInk.ink2, FontWeight.Bold, modifier = GlanceModifier.padding(bottom = 7.dp))
-                    Spacer(GlanceModifier.width(2.dp))
-                    GText(GempaLogic.mag(q), gsp(32f, 1f), if (GempaLogic.strong(q)) fam.accentInkP else GInk.ink, FontWeight.Bold)
-                    if (!wide) {
-                        Spacer(GlanceModifier.defaultWeight())
-                        Column(modifier = GlanceModifier.padding(bottom = 6.dp), horizontalAlignment = Alignment.End) {
-                            GText(q.depthKm.toString(), gsp(15f, 1f), GInk.ink, FontWeight.Bold, align = TextAlign.End)
-                            GText("km", gsp(11f), GInk.ink2, align = TextAlign.End)
+            }
+            WidgetSize.S4x4 -> {
+                Column(modifier = GlanceModifier.fillMaxSize()) {
+                    A6Header(R.drawable.ph_wave_sine, fam.accentP, GempaLogic.label(q), labelInk, A6Fmt.agoShort(q.atMillis, now))
+                    Box(modifier = GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            MagHero(GempaLogic.mag(q), A6Type.fit(A6Type.hero(size.height.value), "M4,8", innerW), magInk)
+                            A6Text(q.region, a6sp(A6Type.BODY), A6Ink.ink, FontWeight.Bold, maxLines = 2, align = TextAlign.Center)
+                        }
+                    }
+                    Column(
+                        modifier = GlanceModifier.fillMaxWidth().cornerRadius(14.dp).background(fam.boxP).padding(12.dp),
+                    ) {
+                        GempaLogic.stats(q, now).forEachIndexed { i, (label, value) ->
+                            if (i > 0) Spacer(GlanceModifier.height(8.dp))
+                            StatRow(label, value)
                         }
                     }
                 }
-                Spacer(GlanceModifier.defaultWeight())
-                GText(q.region, gsp(13f), GInk.ink, FontWeight.Bold)
             }
-            if (wide) {
-                Spacer(GlanceModifier.width(14.dp))
-                Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight().cornerRadius(14.dp).background(fam.boxP).padding(10.dp)) {
-                    Column(modifier = GlanceModifier.fillMaxSize()) {
-                        GText("Kedalaman", gsp(11f), GInk.ink2)
-                        GText("${q.depthKm} km", gsp(17f, 1f), GInk.ink, FontWeight.Bold)
-                        Spacer(GlanceModifier.defaultWeight())
-                        GText("Jam " + W5Fmt.clock(q.atMillis), gsp(11f), GInk.ink2)
-                        GText(W5Fmt.ago(q.atMillis, now), gsp(13f), GInk.ink, FontWeight.Bold)
+            else -> {
+                // 2x2: header (felt + time ago), centred magnitude with depth, region footer.
+                Column(modifier = GlanceModifier.fillMaxSize()) {
+                    A6Header(R.drawable.ph_wave_sine, fam.accentP, GempaLogic.label(q), labelInk, A6Fmt.agoShort(q.atMillis, now))
+                    Box(modifier = GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            MagHero(GempaLogic.mag(q), A6Type.fit(A6Type.hero(size.height.value), "M4,8", innerW), magInk)
+                            A6Text("Dalam " + GempaLogic.depth(q), a6sp(A6Type.LABEL), A6Ink.ink2, align = TextAlign.Center)
+                        }
                     }
+                    A6Text(q.region, a6sp(A6Type.LABEL), A6Ink.ink, FontWeight.Bold)
                 }
             }
         }
+    }
+}
+
+/** "M" in body size next to the magnitude in hero size, bottoms aligned. */
+@Composable
+private fun MagHero(mag: String, heroSp: Float, color: ColorProvider) {
+    Row(verticalAlignment = Alignment.Bottom) {
+        A6Text("M", a6sp(A6Type.BODY, 1f), A6Ink.ink2, FontWeight.Bold, modifier = GlanceModifier.padding(bottom = (heroSp * 0.14f).dp))
+        Spacer(GlanceModifier.width(2.dp))
+        A6Text(mag, a6sp(heroSp, 1f), color, FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun StatRow(label: String, value: String) {
+    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        A6Text(label, a6sp(A6Type.LABEL), A6Ink.ink2, modifier = GlanceModifier.defaultWeight())
+        A6Text(value, a6sp(A6Type.LABEL), A6Ink.ink, FontWeight.Bold, align = TextAlign.End)
     }
 }

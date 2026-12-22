@@ -125,6 +125,22 @@ internal class KrlUi(
     val nickname: String,
     /** "Besok"/"Nanti" for a train more than three hours away. */
     val laterDayWord: String,
+    /**
+     * The snapshot ran out of trains while the service still runs today (or the day rolled over with nothing
+     * upcoming). [mode] is [KrlMode.NoData] then and [caption] says "Jadwal lama"; the ticker has asked for a refresh.
+     */
+    val stale: Boolean = false,
+    /**
+     * No departure left on today's service day (03:00..03:00 Jakarta). [mode] is [KrlMode.Done] then
+     * ([next] null, [later] empty), even when tomorrow's first train is known: see [firstTomorrow].
+     */
+    val noMoreToday: Boolean = false,
+    /** First train of the next service day, when the data has it (only set with [noMoreToday]). */
+    val firstTomorrow: Departure? = null,
+    /** [firstTomorrow] as "05.12". */
+    val firstTomorrowTime: String? = null,
+    /** The ticker should ask DoSync for fresh data (stale, day rolled over, or departures running low). Layouts ignore it. */
+    val needsRefresh: Boolean = false,
 ) {
     /** Text for the hero slot when it is not a live countdown. */
     val heroText: String
@@ -143,8 +159,8 @@ internal class KrlUi(
         get() = when (mode) {
             KrlMode.Countdown -> if (platform != null) "$time \u00B7 P$platform" else time
             KrlMode.Later -> if (platform != null) "$laterDayWord \u00B7 P$platform" else laterDayWord
-            KrlMode.Done -> lastTrain?.let { "Terakhir $it" } ?: "Besok lagi"
-            KrlMode.NoData -> "Buka DoWidget"
+            KrlMode.Done -> firstTomorrowTime?.let { "Besok $it" } ?: "Besok lagi"
+            KrlMode.NoData -> if (stale) "Jadwal lama" else "Buka DoWidget"
         }
 
     val carText: String
@@ -164,27 +180,83 @@ internal class KrlUi(
 
 private const val LIVE_WINDOW_MS = 3 * 60 * 60 * 1000L
 
+/** A KRL service day runs 03:00 to 03:00 Jakarta: a train at 00:20 still belongs to the day before. */
+private const val SERVICE_DAY_SHIFT_MS = 3 * 60 * 60 * 1000L
+
+/**
+ * Fewer upcoming trains today than this, the list not reaching the last train, and data older than
+ * [LOW_DATA_AGE_MS]: ask for fresh data (the stored fallback snapshot only holds a few departures).
+ */
+private const val LOW_DATA_COUNT = 3
+private const val LOW_DATA_AGE_MS = 10 * 60_000L
+
+/** A sortable key (year * 400 + day of year) of the Jakarta service day [millis] falls in. Pure JVM, no Android. */
+internal fun krlServiceDay(millis: Long): Long {
+    val c = Calendar.getInstance(KrlFmt.Zone)
+    c.timeInMillis = millis - SERVICE_DAY_SHIFT_MS
+    val y = c.get(Calendar.YEAR)
+    val d = c.get(Calendar.DAY_OF_YEAR)
+    // Year * 400 + day keeps the order and never collides (a year has at most 366 days).
+    return y * 400L + d
+}
+
+/**
+ * The freshness facts of a snapshot at [now], shared by [krlUi] and [KrlTicker].
+ * [upcoming] holds every departure strictly after [now] (a train is gone the moment it departs), soonest first.
+ */
+internal class KrlFreshness(
+    val upcoming: List<Departure>,
+    /** Upcoming departures on today's service day. */
+    val today: List<Departure>,
+    val stale: Boolean,
+    val noMoreToday: Boolean,
+    val firstTomorrow: Departure?,
+    val needsRefresh: Boolean,
+)
+
+internal fun krlFreshness(snap: WidgetSnapshot, now: Long): KrlFreshness {
+    val upcoming = snap.departures.filter { it.departAtMillis > now }.sortedBy { it.departAtMillis }
+    val todayKey = krlServiceDay(now)
+    val today = upcoming.filter { krlServiceDay(it.departAtMillis) == todayKey }
+    val last = snap.lastTrain
+    // The service is known to be over for today: the last train has left, or the snapshot's "last train" is
+    // already tomorrow's (the data layer moves it to the next day once today's has gone).
+    val serviceOver = last != null && (last.departAtMillis <= now || krlServiceDay(last.departAtMillis) > todayKey)
+    val hadData = snap.departures.isNotEmpty() || last != null
+    val dayRolled = snap.updatedAtMillis > 0L && krlServiceDay(snap.updatedAtMillis) < todayKey
+    val stale = today.isEmpty() && hadData && !serviceOver && upcoming.isEmpty()
+    val noMoreToday = today.isEmpty() && !stale && (serviceOver || upcoming.isNotEmpty())
+    val firstTomorrow = if (noMoreToday) upcoming.firstOrNull { krlServiceDay(it.departAtMillis) > todayKey } else null
+    // Late evening the list is short because the day ends, not because data is missing: no refresh then.
+    val reachesLastTrain = last != null && today.isNotEmpty() && today.last().departAtMillis >= last.departAtMillis
+    val low = !noMoreToday && !reachesLastTrain && today.size < LOW_DATA_COUNT &&
+        now - snap.updatedAtMillis > LOW_DATA_AGE_MS
+    // Never synced (no trains, no last train) also asks: the demo or empty snapshot should be replaced by real data.
+    val needsRefresh = stale || low || dayRolled || !hadData
+    return KrlFreshness(upcoming, today, stale, noMoreToday, firstTomorrow, needsRefresh)
+}
+
 internal fun krlUi(snap: WidgetSnapshot, now: Long): KrlUi {
     val route = snap.route
-    // A train leaving within 20 s cannot be caught: skip it so the widget never shows a passed train.
-    val upcoming = snap.departures.filter { it.departAtMillis > now + 20_000L }.sortedBy { it.departAtMillis }
-    val next = upcoming.firstOrNull()
-    val later = upcoming.drop(1).take(3)
-    val lastTrainMs = snap.lastTrain?.departAtMillis
+    val fresh = krlFreshness(snap, now)
+    // "Next" always comes from now and from today's service day; past the last train the widget says so (Done).
+    val next = fresh.today.firstOrNull()
+    val later = if (next == null) emptyList() else fresh.today.drop(1).take(3)
     val mode = when {
-        next == null && (lastTrainMs != null || snap.departures.isNotEmpty()) -> KrlMode.Done
-        next == null -> KrlMode.NoData
-        next.departAtMillis - now > LIVE_WINDOW_MS -> KrlMode.Later
-        else -> KrlMode.Countdown
+        next != null && next.departAtMillis - now > LIVE_WINDOW_MS -> KrlMode.Later
+        next != null -> KrlMode.Countdown
+        fresh.noMoreToday -> KrlMode.Done
+        else -> KrlMode.NoData
     }
-    val msLeft = (next?.departAtMillis ?: now) - now
+    val msLeft = if (next == null) 0L else (next.departAtMillis - now).coerceAtLeast(0L)
     val window = (later.firstOrNull()?.let { it.departAtMillis - (next?.departAtMillis ?: 0L) } ?: 15 * 60_000L)
         .coerceIn(8 * 60_000L, 30 * 60_000L)
     val fill = (1f - msLeft.toFloat() / window.toFloat()).coerceIn(0.05f, 1f)
 
     val fare = snap.fare
     val ride = fare?.legs?.firstOrNull { !it.isTransfer }
-    val platform = next?.platform?.takeIf { it.isNotBlank() } ?: ride?.platform?.takeIf { it.isNotBlank() }
+    val shownTrain = next ?: fresh.firstTomorrow
+    val platform = shownTrain?.platform?.takeIf { it.isNotBlank() } ?: ride?.platform?.takeIf { it.isNotBlank() }
     val balance = snap.card?.balanceRupiah
     val fareRp = fare?.totalRupiah?.takeIf { it > 0 }
     val trips = if (balance != null && fareRp != null) balance / fareRp else null
@@ -215,6 +287,11 @@ internal fun krlUi(snap: WidgetSnapshot, now: Long): KrlUi {
         greeting = KrlFmt.greeting(now, snap.profile.nickname),
         nickname = snap.profile.nickname,
         laterDayWord = if (next == null || KrlFmt.sameDay(now, next.departAtMillis)) "Nanti" else "Besok",
+        stale = fresh.stale,
+        noMoreToday = fresh.noMoreToday,
+        firstTomorrow = fresh.firstTomorrow,
+        firstTomorrowTime = fresh.firstTomorrow?.let { KrlFmt.clock(it.departAtMillis) },
+        needsRefresh = fresh.needsRefresh,
     )
 }
 

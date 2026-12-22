@@ -24,6 +24,29 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           ./gradlew assembleRelease --continue --stacktrace 2>&1 | tee build.log
+      # Widget renders (Robolectric, NATIVE graphics): every widget x state x size x light/dark to PNG.
+      # Separate Gradle invocation after the APK build; never blocks the APK or the release.
+      - name: Render widgets
+        id: render
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 16
+        run: |
+          set -o pipefail
+          status=0
+          ./gradlew :widgets:testDebugUnitTest --tests '*WidgetRenderTest*' --continue --stacktrace 2>&1 | tee render.log || status=$?
+          mkdir -p render-results
+          cp widgets/build/test-results/testDebugUnitTest/*.xml render-results/ 2>/dev/null || true
+          exit $status
+      # Plain JVM unit tests: :data plus :widgets without the renders (-PskipRenders).
+      - name: Unit tests
+        id: datatests
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          set -o pipefail
+          ./gradlew :data:testDebugUnitTest :widgets:testDebugUnitTest -PskipRenders --continue 2>&1 | tee tests.log
       - name: Collect errors
         if: always()
         run: |
@@ -31,7 +54,35 @@ jobs:
           cp build.log out/ || true
           grep -E '^(e: |w: .*deprecat)|error:|ERROR:|FAILURE|What went wrong|Could not|> ' build.log | grep -v '^> Task' | head -400 > out/errors.txt || true
           echo "${{ github.sha }} ${{ steps.build.outcome }} run ${{ github.run_number }}" > out/status.txt
+          echo "render ${{ steps.render.outcome }}" >> out/status.txt
+          echo "tests ${{ steps.datatests.outcome }}" >> out/status.txt
           if [ "${{ steps.build.outcome }}" = "success" ]; then cp app/build/outputs/apk/release/*.apk out/DoWidget.apk; fi
+          # renders: PNGs per widget, _sheet_<widget>.png contact sheets, _index.txt, _summary.txt
+          mkdir -p out/renders
+          if [ -d widgets/build/renders ]; then cp -r widgets/build/renders/. out/renders/; fi
+          cp render.log out/render.log 2>/dev/null || true
+          if [ -f render.log ]; then
+            grep -E '^(e: )|error:|FAILURE|What went wrong|Could not|FAILED' render.log | head -200 > out/render-errors.txt || true
+          fi
+          {
+            echo "render step: ${{ steps.render.outcome }}"
+            for f in render-results/*.xml; do
+              [ -f "$f" ] || continue
+              grep -o '<testsuite [^>]*' "$f" | sed -E 's/.*name="([^"]*)".*tests="([0-9]+)".*failures="([0-9]+)".*errors="([0-9]+)".*/\1 tests=\2 failures=\3 errors=\4/' || true
+            done
+            echo
+            cat widgets/build/renders/_summary.txt 2>/dev/null || echo "no _summary.txt (render test did not run or crashed early; see render.log)"
+          } > out/render-summary.txt
+          {
+            echo "unit tests (:data, :widgets without renders): ${{ steps.datatests.outcome }}"
+            for f in data/build/test-results/testDebugUnitTest/*.xml widgets/build/test-results/testDebugUnitTest/*.xml; do
+              [ -f "$f" ] || continue
+              grep -o '<testsuite [^>]*' "$f" | sed -E 's/.*name="([^"]*)".*tests="([0-9]+)".*failures="([0-9]+)".*errors="([0-9]+)".*/\1 tests=\2 failures=\3 errors=\4/' || true
+            done
+            echo
+            if [ -f tests.log ]; then grep -E ' FAILED$|^e: |What went wrong|AssertionError|Exception' tests.log | head -150 || true; fi
+          } > out/tests.txt
+          cp tests.log out/tests.log 2>/dev/null || true
           cd out && git init -q -b ci-out && git add . && git -c user.name=ci -c user.email=ci@local commit -qm "run ${{ github.run_number }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-out
       - name: Release

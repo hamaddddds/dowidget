@@ -17,6 +17,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -38,6 +39,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -59,6 +62,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
@@ -81,7 +85,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 // ---------------------------------------------------------------------------------------------
 // Shared helpers for the app screens. Everything here is internal to app.dowidget.screens.
@@ -102,13 +111,29 @@ internal tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-/** The widget snapshot every preview renders from; starts with the demo sample so nothing is blank. */
+/**
+ * The widget snapshot every preview renders from. One shared upstream for the whole app (the route chip, the
+ * Widget tab and Profile used to each run their own, and each rebuilds the snapshot from disk on every change),
+ * kept warm 5 s after the last screen stops watching, so switching tabs shows the current data at once instead of
+ * the demo sample followed by a jump. Starts with the demo sample so nothing is ever blank.
+ */
 @Composable
 internal fun rememberSnapshot(): State<WidgetSnapshot> {
     val context = LocalContext.current
-    val flow = remember(context) { DoData.get(context).snapshots.snapshot }
-    val initial = remember { Samples.snapshot(System.currentTimeMillis()) }
-    return flow.collectAsStateWithLifecycle(initialValue = initial)
+    val flow = remember(context) { SharedSnapshot.get(context) }
+    return flow.collectAsStateWithLifecycle()
+}
+
+private object SharedSnapshot {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    @Volatile
+    private var flow: StateFlow<WidgetSnapshot>? = null
+
+    fun get(context: Context): StateFlow<WidgetSnapshot> = flow ?: synchronized(this) {
+        flow ?: DoData.get(context.applicationContext).snapshots.snapshot
+            .stateIn(scope, SharingStarted.WhileSubscribed(5_000L), Samples.snapshot(System.currentTimeMillis()))
+            .also { flow = it }
+    }
 }
 
 /**
@@ -262,7 +287,13 @@ internal fun SearchField(
         modifier.fillMaxWidth().height(40.dp).clip(BoxShape).background(colors.box).padding(start = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PhIcon(R.drawable.ph_magnifying_glass, null, tint = colors.ink2, size = 18.dp)
+        // The magnifier lights up in the accent while a search is active.
+        val glass by animateColorAsState(
+            if (value.isNotEmpty()) colors.accent else colors.ink2,
+            animationSpec = DoTheme.motion.fade(),
+            label = "searchGlass",
+        )
+        PhIcon(R.drawable.ph_magnifying_glass, null, tint = glass, size = 18.dp)
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) {
@@ -371,9 +402,87 @@ internal fun Segmented(
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Live widget previews. The previews themselves belong to the widget owners (XxxPreview in :widgets); these hosts
+// keep them cheap: nothing heavy composes while a card is still moving, sizes are pager pages composed lazily, and
+// every per-frame value (stage height, page scale/alpha, fade) is read in the layout or draw phase only.
+// ---------------------------------------------------------------------------------------------
+
+private val StagePadH = 16.dp
+private val StagePadV = 24.dp
+
+private fun stageWall(dark: Boolean): Color = if (dark) Color(0xFF1B2535) else Color(0xFFD8E3F0)
+
+/** One scale per card: fit a 4-wide widget into the stage, so every size keeps its true proportions. */
+private fun stageScale(stageWidth: Dp): Float = ((stageWidth - StagePadH * 2) / WidgetSize.S4x4.widthDp.dp).coerceIn(0.5f, 1.2f)
+
 /**
- * The "wallpaper" stage for a live widget preview. One scale per card (fit 4×-wide into the stage),
- * so sizes keep their true proportions. Switching size crossfades with a spring pop.
+ * The size pager of a widget card. One page per size; swipe or let the chips drive [pagerState]. The stage height
+ * glides between the sizes' heights as you swipe (layout phase only), neighbour pages shrink and dim slightly.
+ * [pageLive] says which pages may compose their real preview; the rest show a silhouette.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun PreviewPager(
+    spec: WidgetSpec,
+    pagerState: PagerState,
+    snapshot: State<WidgetSnapshot>,
+    pageLive: (Int) -> Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val dark = DoTheme.colors.isDark
+    val sizes = spec.sizes
+    val last = (sizes.size - 1).coerceAtLeast(0)
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val scale = stageScale(maxWidth)
+        val heights = remember(sizes, scale) { sizes.map { (it.heightDp * scale).dp + StagePadV * 2 } }
+        val tallest = heights.fold(StagePadV * 2) { a, b -> if (b > a) b else a }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(BoxShape)
+                .background(stageWall(dark))
+                .layout { measurable, constraints ->
+                    val tallPx = tallest.roundToPx()
+                    val placeable = measurable.measure(constraints.copy(minHeight = tallPx, maxHeight = tallPx))
+                    val pos = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, last.toFloat())
+                    val i = pos.toInt().coerceIn(0, last)
+                    val j = (i + 1).coerceAtMost(last)
+                    val f = pos - i
+                    val hi = heights.getOrElse(i) { tallest }.toPx()
+                    val hj = heights.getOrElse(j) { tallest }.toPx()
+                    val h = (hi + (hj - hi) * f).roundToInt().coerceIn(0, tallPx)
+                    layout(placeable.width, h) { placeable.place(0, (h - tallPx) / 2) }
+                },
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth().height(tallest),
+                beyondViewportPageCount = 0,
+                key = { page -> sizes[page].name },
+            ) { page ->
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            val d = abs((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
+                            val k = 1f - 0.1f * d
+                            scaleX = k
+                            scaleY = k
+                            alpha = 1f - 0.55f * d
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PreviewSlot(spec, sizes[page], scale, snapshot, dark, pageLive(page))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The "wallpaper" stage for one live widget preview (Profile uses it for the Kartu widget). Switching size
+ * crossfades with a spring pop. [live] false shows only the silhouette.
  */
 @Composable
 internal fun PreviewStage(
@@ -381,16 +490,16 @@ internal fun PreviewStage(
     size: WidgetSize,
     snapshot: WidgetSnapshot,
     modifier: Modifier = Modifier,
+    live: Boolean = true,
 ) {
-    val colors = DoTheme.colors
     val motion = DoTheme.motion
-    val dark = colors.isDark
-    val wall = if (dark) Color(0xFF1B2535) else Color(0xFFD8E3F0)
+    val dark = DoTheme.colors.isDark
+    val snap = rememberUpdatedState(snapshot)
     BoxWithConstraints(
-        modifier.fillMaxWidth().clip(BoxShape).background(wall).padding(vertical = 24.dp, horizontal = 16.dp),
+        modifier.fillMaxWidth().clip(BoxShape).background(stageWall(dark)).padding(vertical = StagePadV),
         contentAlignment = Alignment.Center,
     ) {
-        val scale = (maxWidth / WidgetSize.S4x4.widthDp.dp).coerceIn(0.5f, 1.2f)
+        val scale = stageScale(maxWidth)
         AnimatedContent(
             targetState = size,
             transitionSpec = {
@@ -400,20 +509,55 @@ internal fun PreviewStage(
             },
             contentAlignment = Alignment.Center,
             label = "previewSize",
-        ) { s ->
+        ) { s -> PreviewSlot(spec, s, scale, snap, dark, live) }
+    }
+}
+
+/**
+ * One preview at [scale]: a silhouette (accent-tinted rounded rect + the widget's icon) that costs nothing, and
+ * the real preview on top once [live], fading in over 150 ms while the silhouette fades out.
+ */
+@Composable
+private fun PreviewSlot(
+    spec: WidgetSpec,
+    size: WidgetSize,
+    scale: Float,
+    snapshot: State<WidgetSnapshot>,
+    dark: Boolean,
+    live: Boolean,
+) {
+    val motion = DoTheme.motion
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(live) {
+        if (live) reveal.animateTo(1f, motion.fade()) else reveal.snapTo(0f)
+    }
+    Box(Modifier.size((size.widthDp * scale).dp, (size.heightDp * scale).dp), contentAlignment = Alignment.Center) {
+        Silhouette(
+            spec,
+            radius = (22f * scale).dp,
+            dark = dark,
+            modifier = Modifier.matchParentSize().graphicsLayer { alpha = 1f - reveal.value },
+        )
+        if (live) {
             Box(
-                Modifier.size((s.widthDp * scale).dp, (s.heightDp * scale).dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier.requiredSize(s.widthDp.dp, s.heightDp.dp).graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    },
-                ) { spec.preview(s, snapshot, dark) }
-            }
+                Modifier.requiredSize(size.widthDp.dp, size.heightDp.dp).graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = reveal.value
+                },
+            ) { spec.preview(size, snapshot.value, dark) }
         }
     }
+}
+
+@Composable
+private fun Silhouette(spec: WidgetSpec, radius: Dp, dark: Boolean, modifier: Modifier = Modifier) {
+    val accent = Color(spec.accent)
+    val base = if (dark) Color(0xFF2C2C2E) else Color.White.copy(alpha = 0.75f)
+    Box(
+        modifier.clip(RoundedCornerShape(radius)).background(base).background(accent.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center,
+    ) { PhIcon(spec.iconRes, null, tint = accent.copy(alpha = 0.6f), size = 22.dp) }
 }
 
 /** Plain centered message with a big filled icon (empty and error states). */

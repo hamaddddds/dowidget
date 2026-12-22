@@ -20,14 +20,27 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * Background sync. Call [schedule] at app start (idempotent) and [refreshNow] for pull-to-refresh or a route change.
+ * Widgets call [refreshIfDue] when their snapshot runs low (throttled, never cancels a running refresh).
  * - every 30 min with network: refresh the snapshot (weather, departures, extras)
  * - daily near 03:00: the big sync (stations, timetables incl. intermediate stops, fares)
+ *
+ * A refresh downloads the WHOLE grouped timetable of the origin and the train end station (plus intermediate
+ * stops) for today's and tomorrow's day type, once per Jakarta day (TrainRepositoryImpl.prefetch). The snapshot
+ * the widgets read ([SnapshotSource.current]) recomputes departures from those cached timetables at "now", so the
+ * KRL ticker always has the next trains to move to, all day, even offline. The stored snapshot (4 departures)
+ * is only the fallback when no timetable is cached for the route.
  */
 object DoSync {
     private const val PERIODIC = "dowidget-sync-30m"
     private const val DAILY = "dowidget-sync-daily"
     private const val NOW = "dowidget-sync-now"
+    private const val STALE = "dowidget-sync-stale"
+    private const val PREFS = "dowidget_sync"
+    private const val KEY_STALE_AT = "stale_requested_at"
     internal const val KEY_FORCE = "force"
+
+    /** Widgets ask at most this often (a failing API must not be hit every minute by the KRL ticker). */
+    const val STALE_MIN_GAP_MS: Long = 10 * 60_000L
 
     private fun networkConstraints() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
@@ -56,6 +69,31 @@ object DoSync {
         }
         WorkManager.getInstance(context.applicationContext)
             .enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, builder.build())
+    }
+
+    /**
+     * For widgets (KRL ticker, safety net): ask for fresh data because the snapshot is stale, the day rolled over
+     * or departures run low. Unlike [refreshNow] it never cancels a refresh already queued or running (KEEP), and
+     * it is throttled to once per [minGapMillis] across processes, so calling it on every tick is safe.
+     * The work waits for a network; once it stores a snapshot every widget re-renders (DoData.onSnapshotUpdated).
+     * Returns true when a request was queued.
+     */
+    fun refreshIfDue(context: Context, minGapMillis: Long = STALE_MIN_GAP_MS): Boolean {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val last = prefs.getLong(KEY_STALE_AT, 0L)
+        // A clock moved backwards (last in the future) counts as due.
+        if (last in (now - minGapMillis + 1)..now) return false
+        prefs.edit().putLong(KEY_STALE_AT, now).apply()
+        val builder = OneTimeWorkRequestBuilder<DoSyncWorker>()
+            .setConstraints(networkConstraints())
+            .setInputData(workDataOf(KEY_FORCE to false))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+        }
+        WorkManager.getInstance(app).enqueueUniqueWork(STALE, ExistingWorkPolicy.KEEP, builder.build())
+        return true
     }
 
     fun cancel(context: Context) {

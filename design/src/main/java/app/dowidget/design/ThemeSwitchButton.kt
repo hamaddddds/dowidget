@@ -17,10 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -40,13 +44,23 @@ fun ThemeSwitchButton(
 ) {
     val colors = DoTheme.colors
     val motion = DoTheme.motion
+    // Center in window coordinates, so the theme reveal circle grows out of this button.
+    val center = remember { floatArrayOf(Float.NaN, Float.NaN) }
     Box(
         modifier = modifier
+            .onGloballyPositioned { coords ->
+                val pos = coords.positionInWindow()
+                center[0] = pos.x + coords.size.width / 2f
+                center[1] = pos.y + coords.size.height / 2f
+            }
             .semantics {
                 role = Role.Button
                 contentDescription = if (dark) "Ganti ke mode terang" else "Ganti ke mode gelap"
             }
-            .bounceClick(pressedScale = 0.9f, onClick = onToggle)
+            .bounceClick(pressedScale = 0.9f) {
+                if (!center[0].isNaN()) ThemeReveal.originInWindow = Offset(center[0], center[1])
+                onToggle()
+            }
             .size(40.dp)
             .clip(CircleShape)
             .background(colors.card),

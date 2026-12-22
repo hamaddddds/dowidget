@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live countdown to the next train (ticks every second on the home screen), auto-sized to its box, centred. -->
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/krl_chrono"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:maxLines="1"
+    android:includeFontPadding="false"
+    android:countDown="true"
+    android:textColor="#FFFFFFFF"
+    android:fontFamily="sans-serif"
+    android:textStyle="bold"
+    android:letterSpacing="-0.03"
+    android:fontFeatureSettings="tnum"
+    android:textSize="40sp"
+    android:autoSizeTextType="uniform"
+    android:autoSizeMinTextSize="12sp"
+    android:autoSizeMaxTextSize="72sp"
+    android:autoSizeStepGranularity="1sp" />

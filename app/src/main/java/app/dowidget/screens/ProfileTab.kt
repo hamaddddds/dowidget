@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,7 @@ import app.dowidget.data.DoDataGraph
 import app.dowidget.data.Profile
 import app.dowidget.data.WidgetSnapshot
 import app.dowidget.design.DoTheme
+import app.dowidget.design.DoType
 import app.dowidget.design.LargeTitle
 import app.dowidget.design.Palette
 import app.dowidget.design.PhIcon
@@ -67,12 +69,26 @@ private val Accents: List<Color> = listOf(Palette.Blue, Palette.Teal, Palette.Gr
 
 private fun Color.argbLong(): Long = this.toArgb().toLong() and 0xFFFFFFFFL
 
+/** Last Profile emitted while the tab was on screen (process memory only), so re-entering never blanks. */
+private object LastSeenProfile {
+    @Volatile var value: Profile? = null
+}
+
+/** Photos are stored at about 2x their largest on-screen size: sharp, small files, fast decodes. */
+private const val BannerMaxPx = 1440
+private const val AvatarMaxPx = 720
+
+private val NickStyle = DoType.Default.body.copy(fontWeight = FontWeight.SemiBold)
+private val InitialSmallStyle = DoType.Default.footnote.copy(fontWeight = FontWeight.Bold)
+
 /** Tab 2: banner + centered photo, a few inputs, accent swatches, and how widgets will greet you. */
 @Composable
 fun ProfileTab(padding: PaddingValues) {
     val context = LocalContext.current
     val data = remember(context) { DoData.get(context) }
-    val profile = remember(data) { data.stores.profile }.collectAsStateWithLifecycle(initialValue = null).value
+    val profile = remember(data) { data.stores.profile }
+        .collectAsStateWithLifecycle(initialValue = LastSeenProfile.value).value
+    SideEffect { if (profile != null) LastSeenProfile.value = profile }
     val snapshot by rememberSnapshot()
     val toast = rememberToastState()
     Box(Modifier.fillMaxSize()) {
@@ -126,10 +142,10 @@ private fun ProfileContent(profile: Profile, snapshot: WidgetSnapshot, data: DoD
     }
 
     val bannerPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        pickInto("banner", 1920, uri)
+        pickInto("banner", BannerMaxPx, uri)
     }
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        pickInto("avatar", 1080, uri)
+        pickInto("avatar", AvatarMaxPx, uri)
     }
     val imageOnly = remember {
         PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly).build()
@@ -139,8 +155,9 @@ private fun ProfileContent(profile: Profile, snapshot: WidgetSnapshot, data: DoD
     Box(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth()) {
             Box(
-                Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(CardShape).background(accent)
-                    .bounceClick(haptic = true) { bannerPicker.launch(imageOnly) },
+                Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                    .bounceClick(haptic = true, pressedScale = 0.98f) { bannerPicker.launch(imageOnly) }
+                    .clip(CardShape).background(accent),
             ) {
                 if (profile.bannerUri != null) {
                     AsyncImage(
@@ -212,7 +229,7 @@ private fun ProfileContent(profile: Profile, snapshot: WidgetSnapshot, data: DoD
                 { nick = it.take(12) },
                 "ham",
                 Modifier.weight(1f),
-                style = DoTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
+                style = NickStyle,
             )
         }
         RowDivider(start = 16.dp)
@@ -274,11 +291,15 @@ private fun ProfileContent(profile: Profile, snapshot: WidgetSnapshot, data: DoD
     Spacer(Modifier.height(24.dp))
     SectionLabel("Di widget")
     GreetingChip(shownNick, profile.avatarUri, accent)
-    val live = profile.copy(nickname = shownNick, name = name.trim(), bio = bio.trim())
+    val trimmedName = name.trim()
+    val trimmedBio = bio.trim()
+    val previewSnapshot = remember(snapshot, profile, shownNick, trimmedName, trimmedBio) {
+        snapshot.copy(profile = profile.copy(nickname = shownNick, name = trimmedName, bio = trimmedBio))
+    }
     val kartu = remember { WidgetCatalog.all.firstOrNull { it.id == "kartu" } }
     if (kartu != null) {
         Spacer(Modifier.height(12.dp))
-        PreviewStage(kartu, WidgetSize.S4x2, snapshot.copy(profile = live))
+        PreviewStage(kartu, WidgetSize.S4x2, previewSnapshot)
     }
 }
 
@@ -364,7 +385,7 @@ private fun GreetingChip(nick: String, avatarUri: String?, accent: Color) {
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                Text(nick.first().uppercaseChar().toString(), style = DoTheme.type.footnote.copy(fontWeight = FontWeight.Bold), color = Color.Black)
+                Text(nick.first().uppercaseChar().toString(), style = InitialSmallStyle, color = Color.Black)
             }
         }
         Spacer(Modifier.width(12.dp))

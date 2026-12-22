@@ -49,6 +49,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import app.dowidget.data.Stores
+import app.dowidget.design.DoType
+import app.dowidget.design.ThemeReveal
+import app.dowidget.design.saveThemeMode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dowidget.data.DoData
 import app.dowidget.data.DoDataGraph
@@ -68,6 +78,20 @@ import app.dowidget.widgets.naik.NaikNotifier
 import kotlinx.coroutines.launch
 
 private val Indigo = Color(0xFF5E5CE6)
+
+/** Last Settings emitted while the tab was on screen (process memory only). */
+private object LastSeen {
+    @Volatile var settings: Settings? = null
+}
+
+/** A switch that moves on the tap itself; the stored value catches up in the background. */
+@Composable
+private fun optimistic(stored: Boolean): MutableState<Boolean> = remember(stored) { mutableStateOf(stored) }
+
+private val ThemeModes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
+private val ThemeIcons = listOf(R.drawable.ph_device_mobile, R.drawable.ph_sun, R.drawable.ph_moon)
+private val ThemeLabels = listOf("Sistem", "Terang", "Gelap")
+private val MealLabels = listOf("Sarapan", "Siang", "Malam")
 private val Pink = Color(0xFFFF375F)
 
 /** Tab 3: grouped iOS-style settings. No station picker here (that lives on the route chip). */
@@ -75,7 +99,10 @@ private val Pink = Color(0xFFFF375F)
 fun SettingsTab(padding: PaddingValues) {
     val context = LocalContext.current
     val data = remember(context) { DoData.get(context) }
-    val settings = remember(data) { data.stores.settings }.collectAsStateWithLifecycle(initialValue = null).value
+    // Starts from the last value seen in this process, so coming back to the tab never shows a blank frame.
+    val settings = remember(data) { data.stores.settings }
+        .collectAsStateWithLifecycle(initialValue = LastSeen.settings).value
+    SideEffect { if (settings != null) LastSeen.settings = settings }
     val toast = rememberToastState()
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -133,48 +160,34 @@ private fun SettingsContent(settings: Settings, data: DoDataGraph, toast: ToastS
                 Text("Mode gelap", style = DoTheme.type.body, color = colors.ink)
             }
             Spacer(Modifier.height(12.dp))
-            val modes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
-            val icons = listOf(R.drawable.ph_device_mobile, R.drawable.ph_sun, R.drawable.ph_moon)
-            val labels = listOf("Sistem", "Terang", "Gelap")
-            Segmented(
-                options = labels,
-                selected = modes.indexOf(settings.theme).coerceAtLeast(0),
-                onSelect = { i ->
-                    haptics.tick()
-                    update { it.copy(theme = modes[i]) }
-                },
-                item = { i, selected ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PhIcon(icons[i], null, tint = if (selected) colors.ink else colors.ink2, size = 16.dp)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            labels[i],
-                            style = DoTheme.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                            color = if (selected) colors.ink else colors.ink2,
-                            maxLines = 1,
-                        )
-                    }
-                },
-            )
+            ThemePicker(settings.theme, data.stores, onTick = { haptics.tick() })
         }
         RowDivider(start = 16.dp)
-        ToggleRow(R.drawable.ph_wave_sine, Palette.Blue, "Kurangi gerak", settings.reduceMotion) { v ->
+        val reduceMotion = optimistic(settings.reduceMotion)
+        ToggleRow(R.drawable.ph_wave_sine, Palette.Blue, "Kurangi gerak", reduceMotion.value) { v ->
+            reduceMotion.value = v
             update { it.copy(reduceMotion = v) }
         }
         RowDivider()
-        ToggleRow(R.drawable.ph_device_mobile, Pink, "Getar", settings.haptics) { v ->
+        val hapticsOn = optimistic(settings.haptics)
+        ToggleRow(R.drawable.ph_device_mobile, Pink, "Getar", hapticsOn.value) { v ->
+            hapticsOn.value = v
             update { it.copy(haptics = v) }
         }
     }
 
     Spacer(Modifier.height(24.dp))
     Group("Data") {
-        ToggleRow(R.drawable.ph_arrows_clockwise, Palette.Green, "Segarkan otomatis", settings.autoRefresh) { v ->
+        val autoRefresh = optimistic(settings.autoRefresh)
+        ToggleRow(R.drawable.ph_arrows_clockwise, Palette.Green, "Segarkan otomatis", autoRefresh.value) { v ->
+            autoRefresh.value = v
             update { it.copy(autoRefresh = v) }
             if (v) DoSync.schedule(context) else DoSync.cancel(context)
         }
         RowDivider()
-        ToggleRow(R.drawable.ph_house, Palette.Orange, "Balik otomatis jam 15", settings.autoReturnAfter15) { v ->
+        val autoReturn = optimistic(settings.autoReturnAfter15)
+        ToggleRow(R.drawable.ph_house, Palette.Orange, "Balik otomatis jam 15", autoReturn.value) { v ->
+            autoReturn.value = v
             update { it.copy(autoReturnAfter15 = v) }
         }
         RowDivider()
@@ -186,31 +199,52 @@ private fun SettingsContent(settings: Settings, data: DoDataGraph, toast: ToastS
     }
 
     Spacer(Modifier.height(24.dp))
+    val meals = optimistic(settings.notifyMeals)
     Group("Notifikasi") {
-        ToggleRow(R.drawable.ph_train, Palette.Krl, "Mode Naik", settings.notifyNaik) { v ->
-            if (v) withNotifications { update { it.copy(notifyNaik = true) } } else update { it.copy(notifyNaik = false) }
-        }
-        RowDivider()
-        ToggleRow(R.drawable.ph_bowl_food, Palette.Orange, "Pengingat makan", settings.notifyMeals) { v ->
+        val naik = optimistic(settings.notifyNaik)
+        ToggleRow(R.drawable.ph_train, Palette.Krl, "Mode Naik", naik.value) { v ->
             if (v) {
                 withNotifications {
+                    naik.value = true
+                    update { it.copy(notifyNaik = true) }
+                }
+            } else {
+                naik.value = false
+                update { it.copy(notifyNaik = false) }
+            }
+        }
+        RowDivider()
+        ToggleRow(R.drawable.ph_bowl_food, Palette.Orange, "Pengingat makan", meals.value) { v ->
+            if (v) {
+                withNotifications {
+                    meals.value = true
                     update { it.copy(notifyMeals = true) }
                     MakanReminders.schedule(context, settings.mealTimes)
                 }
             } else {
+                meals.value = false
                 update { it.copy(notifyMeals = false) }
                 MakanReminders.schedule(context, emptyList())
             }
         }
         RowDivider()
-        ToggleRow(R.drawable.ph_moon_stars, Indigo, "Kereta terakhir", settings.notifyLastTrain) { v ->
-            if (v) withNotifications { update { it.copy(notifyLastTrain = true) } } else update { it.copy(notifyLastTrain = false) }
+        val lastTrain = optimistic(settings.notifyLastTrain)
+        ToggleRow(R.drawable.ph_moon_stars, Indigo, "Kereta terakhir", lastTrain.value) { v ->
+            if (v) {
+                withNotifications {
+                    lastTrain.value = true
+                    update { it.copy(notifyLastTrain = true) }
+                }
+            } else {
+                lastTrain.value = false
+                update { it.copy(notifyLastTrain = false) }
+            }
         }
     }
 
     Spacer(Modifier.height(24.dp))
     SectionLabel("Jam makan")
-    MealChips(settings.mealTimes, active = settings.notifyMeals) { index ->
+    MealChips(settings.mealTimes, active = meals.value) { index ->
         val times = settings.mealTimes
         val (h, m) = Fmt.parseTime(times.getOrElse(index) { "12:00" })
         TimePickerDialog(
@@ -255,6 +289,65 @@ private fun SettingsContent(settings: Settings, data: DoDataGraph, toast: ToastS
     AboutGroup(appVersion(context))
 }
 
+/**
+ * Sistem / Terang / Gelap. The thumb moves on the tap and the new theme shows on the next frame
+ * (circular reveal from the tapped segment); the save runs in the background.
+ */
+@Composable
+private fun ThemePicker(stored: ThemeMode, stores: Stores, onTick: () -> Unit) {
+    val colors = DoTheme.colors
+    val systemDark = isSystemInDarkTheme()
+    var selected by remember(stored) { mutableStateOf(stored) }
+    // Bounds of the control in window coordinates: [left, top, width, height].
+    val bounds = remember { FloatArray(4) }
+    val labelStyle = remember { DoType.Default.subhead.copy(fontWeight = FontWeight.SemiBold) }
+    Box(
+        Modifier.fillMaxWidth().onGloballyPositioned { coords ->
+            val pos = coords.positionInWindow()
+            bounds[0] = pos.x
+            bounds[1] = pos.y
+            bounds[2] = coords.size.width.toFloat()
+            bounds[3] = coords.size.height.toFloat()
+        },
+    ) {
+        Segmented(
+            options = ThemeLabels,
+            selected = ThemeModes.indexOf(selected).coerceAtLeast(0),
+            onSelect = { i ->
+                val mode = ThemeModes[i]
+                if (mode != selected) {
+                    onTick()
+                    selected = mode
+                    val nextDark = when (mode) {
+                        ThemeMode.DARK -> true
+                        ThemeMode.LIGHT -> false
+                        ThemeMode.SYSTEM -> systemDark
+                    }
+                    if (nextDark != colors.isDark && bounds[2] > 0f) {
+                        val segment = bounds[2] / ThemeModes.size
+                        ThemeReveal.request(nextDark, Offset(bounds[0] + segment * (i + 0.5f), bounds[1] + bounds[3] / 2f))
+                    } else {
+                        ThemeReveal.request(nextDark)
+                    }
+                    saveThemeMode(stores, mode)
+                }
+            },
+            item = { i, isSelected ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PhIcon(ThemeIcons[i], null, tint = if (isSelected) colors.ink else colors.ink2, size = 16.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        ThemeLabels[i],
+                        style = labelStyle,
+                        color = if (isSelected) colors.ink else colors.ink2,
+                        maxLines = 1,
+                    )
+                }
+            },
+        )
+    }
+}
+
 /** "Segarkan sekarang" with a spinning arrows tile. */
 @Composable
 private fun RefreshRow(onRefresh: () -> Unit) {
@@ -290,7 +383,9 @@ private fun RefreshRow(onRefresh: () -> Unit) {
 private fun MealChips(times: List<String>, active: Boolean, onEdit: (Int) -> Unit) {
     val colors = DoTheme.colors
     val motion = DoTheme.motion
-    val labels = listOf("Sarapan", "Siang", "Malam")
+    val labels = MealLabels
+    val timeStyle = remember { DoType.Default.title2.copy(fontFeatureSettings = "tnum") }
+    val labelStyle = remember { DoType.Default.caption.copy(fontWeight = FontWeight.SemiBold) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         times.take(4).forEachIndexed { i, t ->
             val bg by animateColorAsState(if (active) Palette.Orange else colors.card, animationSpec = motion.fade(), label = "meal")
@@ -302,13 +397,13 @@ private fun MealChips(times: List<String>, active: Boolean, onEdit: (Int) -> Uni
             ) {
                 Text(
                     Fmt.hhmm(t),
-                    style = DoTheme.type.title2.copy(fontFeatureSettings = "tnum"),
+                    style = timeStyle,
                     color = ink,
                     maxLines = 1,
                 )
                 Text(
                     labels.getOrElse(i) { "Makan" },
-                    style = DoTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
+                    style = labelStyle,
                     color = ink.copy(alpha = 0.7f),
                     maxLines = 1,
                 )

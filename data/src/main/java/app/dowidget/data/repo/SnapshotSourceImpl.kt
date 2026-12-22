@@ -110,7 +110,7 @@ internal class SnapshotSourceImpl(
         val week = tripLog.week(now)
         val stored = cache.read(STORED, WidgetSnapshot.serializer())?.takeIf { it.data.route == route }
 
-        var departures = (orNull { trains.departuresInternal(route, now, 4, allowNetwork) } ?: emptyList())
+        var departures = (orNull { trains.departuresInternal(route, now, 6, allowNetwork) } ?: emptyList())
         val haveTimetable = departures.isNotEmpty()
         if (!haveTimetable && stored != null) {
             departures = stored.data.departures.filter { it.departAtMillis >= now }

@@ -1,7 +1,12 @@
 package app.dowidget.widgets.payung.kit
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import app.dowidget.data.CardTrip
+import app.dowidget.data.isTopUp
+import app.dowidget.widgets.WidgetSize
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -62,6 +67,52 @@ object W5Colors {
     val Graphite = Color(0xFF3A3A3C)
     val GraphiteDeep = Color(0xFF2C2C2E)
     val OnCard2 = Color(0xCCFFFFFF)
+}
+
+/**
+ * Round 2 layout rules shared by every small widget (Glance and Compose previews): header / hero / footer that fill the
+ * cell, hero type sized from the REAL room (SizeMode.Exact), three text sizes at most (SMALL, STAT, hero).
+ */
+object W5Layout {
+    const val SMALL = 13f
+    const val STAT = 17f
+    val HEADER_H: Dp = 18.dp
+    val CHIP_H: Dp = 24.dp
+    val GAP: Dp = 8.dp
+    /** Rough line height of bold sans text, as a multiple of its size (TextView font padding included). */
+    const val LINE = 1.3f
+
+    fun pad(bucket: WidgetSize): Dp =
+        if (bucket == WidgetSize.S1x1 || bucket == WidgetSize.S2x1 || bucket == WidgetSize.S4x1) 12.dp else 16.dp
+
+    /** Inner room once the padding is taken off. */
+    fun inner(size: DpSize, bucket: WidgetSize): DpSize {
+        val p = pad(bucket) * 2
+        return DpSize((size.width - p).coerceAtLeast(1.dp), (size.height - p).coerceAtLeast(1.dp))
+    }
+
+    /**
+     * Hero size in sp (use with font scale cancelled) that fits [chars] characters in [bandW] and one line in [bandH].
+     * Height wins over [minSp] so the hero never clips; the result is never below 14.
+     */
+    fun heroSp(bandW: Dp, bandH: Dp, chars: Int, maxSp: Float = 64f, minSp: Float = 28f): Float {
+        val byH = bandH.value / LINE
+        val byW = bandW.value / (chars.coerceAtLeast(1) * 0.64f)
+        val want = byH.coerceIn(minSp, maxSp)
+        return minOf(want, byH, byW).coerceAtLeast(14f)
+    }
+
+    /** Rough rendered width of a line of [chars] characters at [sp] (font scale cancelled). */
+    fun textW(chars: Int, sp: Float, em: Float = 0.58f): Dp = (chars * sp * em).dp
+
+    /** Compact sizes (2x1, 4x1): true when a value line and a label line fit one above the other. */
+    fun stacked(size: DpSize, bucket: WidgetSize): Boolean = inner(size, bucket).height >= 46.dp
+
+    /** Hero size for a compact row. */
+    fun compactSp(size: DpSize, bucket: WidgetSize): Float {
+        val h = inner(size, bucket).height.value
+        return if (stacked(size, bucket)) ((h - SMALL * LINE) / LINE).coerceIn(18f, 30f) else (h / LINE).coerceIn(14f, 22f)
+    }
 }
 
 /** Formatting and small domain logic, Indonesian copy. */
@@ -160,12 +211,13 @@ object W5Fmt {
         return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
     }
 
-    /** Rupiah spent per day Monday..Sunday of this week, from card history (amounts taken as absolute fares). */
+    /** Rupiah spent per day Monday..Sunday of this week, from card history. Top-ups are not spending: skipped. */
     fun weekBars(history: List<CardTrip>, now: Long): List<Int> {
         val today = localDate(now)
         val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val out = IntArray(7)
         for (t in history) {
+            if (t.isTopUp) continue
             val d = localDate(t.atMillis)
             val idx = ChronoUnit.DAYS.between(monday, d)
             if (idx in 0L..6L) out[idx.toInt()] += abs(t.amountRupiah)

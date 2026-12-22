@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,8 +55,10 @@ import app.dowidget.design.RollingNumber
 import app.dowidget.design.bounceClick
 import app.dowidget.design.rememberHaptics
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Inside the floating glass chip: train glyph, "KRI → SUD", and the fare pill. The shell owns the glass and the tap. */
 @Composable
@@ -63,11 +66,16 @@ fun RouteChipContent() {
     val context = LocalContext.current
     val data = remember(context) { DoData.get(context) }
     val route by remember(data) { data.stores.route }.collectAsStateWithLifecycle(initialValue = Defaults.route)
-    val snapshot by rememberSnapshot()
+    val snapshot = rememberSnapshot()
     val colors = DoTheme.colors
     val motion = DoTheme.motion
-    val sameRoute = snapshot.route.from.id == route.from.id && snapshot.route.to.id == route.to.id
-    val fare = if (sameRoute) snapshot.fare?.totalRupiah else null
+    // The chip floats over every tab: recompose it only when the fare it shows changes, not on every refresh.
+    val fare by remember(snapshot, route) {
+        derivedStateOf {
+            val s = snapshot.value
+            if (s.route.from.id == route.from.id && s.route.to.id == route.to.id) s.fare?.totalRupiah else null
+        }
+    }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         PhIcon(R.drawable.ph_train, null, tint = colors.accent, size = 16.dp)
@@ -94,8 +102,9 @@ fun RouteChipContent() {
             Modifier.clip(CircleShape).background(colors.box).padding(horizontal = 10.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (fare != null) {
-                RollingNumber(Fmt.rp(fare), style = DoTheme.type.subhead.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"), color = colors.ink)
+            val shownFare = fare
+            if (shownFare != null) {
+                RollingNumber(Fmt.rp(shownFare), style = DoTheme.type.subhead.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"), color = colors.ink)
             } else {
                 Text("Rp\u2014", style = DoTheme.type.subhead.copy(fontWeight = FontWeight.Bold), color = colors.ink2)
             }
@@ -124,11 +133,15 @@ fun StationPickerSheet(onDismiss: () -> Unit) {
     var results by remember { mutableStateOf<List<Station>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var all by remember { mutableStateOf<List<Station>>(emptyList()) }
-    var recents by remember { mutableStateOf(Recents.load(context)) }
+    var recents by remember { mutableStateOf<List<Station>>(emptyList()) }
     var fare by remember { mutableStateOf<Fare?>(null) }
     var fareLoading by remember { mutableStateOf(true) }
     var swaps by remember { mutableIntStateOf(0) }
 
+    LaunchedEffect(Unit) {
+        // First SharedPreferences read hits the disk: keep it off the main thread so the sheet opens smoothly.
+        recents = safe { withContext(Dispatchers.IO) { Recents.load(context) } } ?: emptyList()
+    }
     LaunchedEffect(Unit) {
         all = safe { data.stations.all() } ?: emptyList()
     }
@@ -166,7 +179,8 @@ fun StationPickerSheet(onDismiss: () -> Unit) {
             if (s.id == cur.from.id) Route(cur.to, s) else Route(cur.from, s)
         }
         haptics.tick()
-        recents = Recents.add(context, s)
+        recents = (listOf(s) + recents.filter { it.id != s.id }).take(Recents.MAX)
+        saveScope.launch { Recents.add(context, s) }
         query = ""
         if (next.from.id != cur.from.id || next.to.id != cur.to.id) applyRoute(next)
         if (picking == 0) picking = 1
@@ -227,21 +241,21 @@ fun StationPickerSheet(onDismiss: () -> Unit) {
             LazyColumn(Modifier.fillMaxWidth().height(320.dp)) {
                 if (q.isEmpty()) {
                     if (recents.isNotEmpty()) {
-                        item(key = "h-recent") { ListHeader("Terakhir") }
-                        items(recents, key = { "r-" + it.id }) { s ->
+                        item(key = "h-recent", contentType = "header") { ListHeader("Terakhir") }
+                        items(recents, key = { "r-" + it.id }, contentType = { "station" }) { s ->
                             StationRow(s, tagFor(s, route), { pick(s) }, Modifier.animateItem())
                         }
                     }
                     if (all.isNotEmpty()) {
-                        item(key = "h-all") { ListHeader("Semua stasiun") }
-                        items(all, key = { "a-" + it.id }) { s -> StationRow(s, tagFor(s, route), { pick(s) }) }
+                        item(key = "h-all", contentType = "header") { ListHeader("Semua stasiun") }
+                        items(all, key = { "a-" + it.id }, contentType = { "station" }) { s -> StationRow(s, tagFor(s, route), { pick(s) }) }
                     }
                 } else {
-                    items(results, key = { "s-" + it.id }) { s ->
+                    items(results, key = { "s-" + it.id }, contentType = { "station" }) { s ->
                         StationRow(s, tagFor(s, route), { pick(s) }, Modifier.animateItem())
                     }
                     if (results.isEmpty() && !searching) {
-                        item(key = "none") { EmptyNote(R.drawable.ph_map_pin, "Stasiunnya nggak ketemu") }
+                        item(key = "none", contentType = "empty") { EmptyNote(R.drawable.ph_map_pin, "Stasiunnya nggak ketemu") }
                     }
                 }
             }
@@ -330,7 +344,7 @@ private suspend fun <T> safe(block: suspend () -> T): T? = try {
 internal object Recents {
     private const val PREFS = "dowidget_screens"
     private const val KEY = "recent_stations"
-    private const val MAX = 5
+    const val MAX = 5
 
     fun load(context: Context): List<Station> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return emptyList()

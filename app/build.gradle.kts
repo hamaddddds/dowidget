@@ -24,7 +24,10 @@ android {
     buildTypes {
         debug { signingConfig = signingConfigs.getByName("shared") }
         release {
-            isMinifyEnabled = false
+            // R8 (full mode) + resource shrinking: smaller dex, inlined Compose, faster cold start and scrolling.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("shared")
         }
     }
@@ -43,5 +46,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.coil.compose)
     implementation(libs.glance.appwidget)
+    // Compiles the libraries' baseline profiles (Compose, Glance) at install, also for a sideloaded APK.
+    implementation(libs.profileinstaller)
     debugImplementation(libs.compose.ui.tooling)
 }

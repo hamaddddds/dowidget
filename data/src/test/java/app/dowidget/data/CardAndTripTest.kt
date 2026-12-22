@@ -43,14 +43,14 @@ class CardAndTripTest {
     }
 
     @Test
-    fun kmtHistoryFromReadResponse() {
+    fun legacySuicaHistoryFromReadResponse() {
         val blocks = listOf(block(27_500, 2026, 12, 22), block(30_500, 2026, 12, 22), block(3_500, 2026, 12, 21), block(6_500, 2026, 12, 20))
         val resp = byteArrayOf(0, 0x07) + idm + byteArrayOf(0, 0, blocks.size.toByte()) + blocks.reduce { a, b -> a + b }
         resp[0] = resp.size.toByte()
         val r = Felica.parseRead(resp)!!
         assertTrue(r.ok)
         assertEquals(4, r.blocks.size)
-        val scan = Felica.kmtScan(r.blocks, 123L)!!
+        val scan = Felica.suicaScan(r.blocks, 123L)!!
         assertEquals(CardType.KMT, scan.cardType)
         assertEquals(27_500, scan.balanceRupiah)
         assertEquals(3, scan.history.size)
@@ -65,7 +65,7 @@ class CardAndTripTest {
         val resp = byteArrayOf(12, 0x07) + idm + byteArrayOf(0x01, 0xA6.toByte())
         val r = Felica.parseRead(resp)!!
         assertEquals(false, r.ok)
-        assertNull(Felica.kmtScan(emptyList(), 0))
+        assertNull(Felica.suicaScan(emptyList(), 0))
     }
 
     @Test

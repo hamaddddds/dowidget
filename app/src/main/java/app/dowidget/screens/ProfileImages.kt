@@ -35,6 +35,9 @@ internal object ProfileImages {
             FileOutputStream(file).use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out) }
         } catch (e: Exception) {
             false
+        } finally {
+            // Free the pixels now instead of waiting for GC (picker photos can be several MB).
+            bitmap.recycle()
         }
         if (!ok) {
             file.delete()

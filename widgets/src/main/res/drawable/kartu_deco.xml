@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kartu Kamu (A6, round 2): card face decoration, two solid darker discs at the right edge. Drawn over the card color, cropped to the cell. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="357dp" android:height="189dp"
+    android:viewportWidth="357" android:viewportHeight="189">
+    <path android:fillColor="#1F000000" android:pathData="M210,0A130,130 0 1,1 470,0A130,130 0 1,1 210,0Z" />
+    <path android:fillColor="#24000000" android:pathData="M272,189A85,85 0 1,1 442,189A85,85 0 1,1 272,189Z" />
+</vector>

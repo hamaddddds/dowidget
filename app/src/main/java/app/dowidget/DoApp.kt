@@ -13,7 +13,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** App start wiring: widget refresh hook, background sync, notification channels, meal reminders. */
+/**
+ * App start wiring: widget refresh hook, background sync, notification channels, meal reminders.
+ *
+ * Only a field assignment runs on the main thread. Channels, the settings read, sync scheduling and meal
+ * alarms all run on a background dispatcher, so the first frame (and every widget broadcast that wakes the
+ * process) is never held up. The notifiers create their channel again before posting, so nothing races.
+ */
 class DoApp : Application() {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -24,17 +30,22 @@ class DoApp : Application() {
         // Every fresh snapshot the sync stores re-renders all widgets.
         DoData.onSnapshotUpdated = { ctx -> WidgetUpdater.updateAll(ctx) }
 
-        // Each step is isolated so one failing piece never blocks app start.
-        step("naik channel") { NaikNotifier.createChannel(this) }
-        step("makan channel") { MakanReminders.createChannel(this) }
-
         appScope.launch {
-            try {
-                val settings = DoData.get(this@DoApp).stores.settings.first()
-                if (settings.autoRefresh) DoSync.schedule(this@DoApp) else DoSync.refreshNow(this@DoApp)
-                if (settings.notifyMeals) MakanReminders.schedule(this@DoApp, settings.mealTimes)
+            // Each step is isolated so one failing piece never blocks the others.
+            step("naik channel") { NaikNotifier.createChannel(this@DoApp) }
+            step("makan channel") { MakanReminders.createChannel(this@DoApp) }
+
+            val settings = try {
+                DoData.get(this@DoApp).stores.settings.first()
             } catch (e: Exception) {
-                Log.w(Tag, "meal reminders not scheduled", e)
+                Log.w(Tag, "settings not readable at start", e)
+                return@launch
+            }
+            step("sync") {
+                if (settings.autoRefresh) DoSync.schedule(this@DoApp) else DoSync.refreshNow(this@DoApp)
+            }
+            step("meal reminders") {
+                if (settings.notifyMeals) MakanReminders.schedule(this@DoApp, settings.mealTimes)
             }
         }
     }

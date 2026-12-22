@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cards DoWidget can read (read-only): KMT (FeliCa / NfcF) and bank e-money cards (IsoDep).
+     Each tech-list is one alternative; this puts DoWidget in Android's "Choose an action" list on a Home-screen tap. -->
+<resources>
+    <tech-list>
+        <tech>android.nfc.tech.NfcF</tech>
+    </tech-list>
+    <tech-list>
+        <tech>android.nfc.tech.IsoDep</tech>
+    </tech-list>
+</resources>

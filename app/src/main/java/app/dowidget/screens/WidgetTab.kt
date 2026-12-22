@@ -1,12 +1,18 @@
 package app.dowidget.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,25 +27,37 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -49,6 +67,7 @@ import app.dowidget.data.DoData
 import app.dowidget.data.WidgetSnapshot
 import app.dowidget.design.DoButton
 import app.dowidget.design.DoChip
+import app.dowidget.design.DoMotion
 import app.dowidget.design.DoTheme
 import app.dowidget.design.LargeTitle
 import app.dowidget.design.Palette
@@ -58,12 +77,16 @@ import app.dowidget.design.RollingNumber
 import app.dowidget.design.ThemeSwitch
 import app.dowidget.design.bounceClick
 import app.dowidget.design.rememberHaptics
+import app.dowidget.design.rememberPressScale
 import app.dowidget.widgets.WidgetCatalog
 import app.dowidget.widgets.WidgetCategory
 import app.dowidget.widgets.WidgetSize
 import app.dowidget.widgets.WidgetSpec
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** Fare used for "trips left" when the route fare is unknown (Kranji–Sudirman). */
 internal const val DefaultFare = 3000
@@ -73,12 +96,14 @@ internal const val DefaultFare = 3000
 fun WidgetTab(padding: PaddingValues) {
     val context = LocalContext.current
     val data = remember(context) { DoData.get(context) }
-    val snapshot by rememberSnapshot()
+    // Read the snapshot only where it is drawn (open previews), so a data refresh does not recompose every card.
+    val snapshot = rememberSnapshot()
     val lastCard by remember(data) { data.stores.lastCard }.collectAsStateWithLifecycle(initialValue = null)
     val toast = rememberToastState()
     val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
     val motion = DoTheme.motion
+    val listState = rememberLazyListState()
 
     var query by rememberSaveable { mutableStateOf("") }
     var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -95,21 +120,34 @@ fun WidgetTab(padding: PaddingValues) {
                 (q.isEmpty() || spec.title.contains(q, ignoreCase = true) || spec.blurb.contains(q, ignoreCase = true))
         }
     }
-    val fare = snapshot.fare?.totalRupiah?.takeIf { it > 0 } ?: DefaultFare
+    val fare by remember(snapshot) {
+        derivedStateOf { snapshot.value.fare?.totalRupiah?.takeIf { it > 0 } ?: DefaultFare }
+    }
+
+    // Cards glide to a new place only while the filter changes; a card growing above them simply pushes them,
+    // instead of every card below chasing it with its own spring on every frame.
+    var reorder by remember { mutableStateOf(false) }
+    LaunchedEffect(query, categoryName) {
+        reorder = true
+        delay(700L)
+        reorder = false
+    }
+    val placement = if (reorder && !motion.reduce) motion.gentle<IntOffset>() else null
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding() + 8.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(CardGap),
         ) {
-            item(key = "title") {
+            item(key = "title", contentType = "title") {
                 LargeTitle("Widget", Modifier.padding(horizontal = ScreenMargin)) { ThemeSwitch() }
             }
-            item(key = "kmt") {
+            item(key = "kmt", contentType = "kmt") {
                 KmtBanner(
                     card = lastCard,
                     fare = fare,
@@ -117,29 +155,30 @@ fun WidgetTab(padding: PaddingValues) {
                     modifier = Modifier.padding(horizontal = ScreenMargin),
                 )
             }
-            item(key = "search") {
+            item(key = "search", contentType = "search") {
                 SearchField(query, { query = it }, "Cari widget", Modifier.padding(horizontal = ScreenMargin))
             }
-            item(key = "cats") {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = ScreenMargin),
+            item(key = "cats", contentType = "cats") {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = ScreenMargin),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item(key = "all") { DoChip("Semua", categoryName == null, { categoryName = null }) }
-                    items(categories, key = { it.name }) { c ->
+                    DoChip("Semua", categoryName == null, { categoryName = null })
+                    categories.forEach { c ->
                         DoChip(c.label, categoryName == c.name, { categoryName = if (categoryName == c.name) null else c.name })
                     }
                 }
             }
-            itemsIndexedSpecs(list) { index, spec ->
-                val size = sizes[spec.id] ?: defaultSize(spec)
+            items(count = list.size, key = { list[it].id }, contentType = { "widget" }) { index ->
+                val spec = list[index]
                 WidgetCard(
                     spec = spec,
                     expanded = openId == spec.id,
-                    size = size,
+                    size = sizes[spec.id] ?: defaultSize(spec),
                     snapshot = snapshot,
                     onToggle = { openId = if (openId == spec.id) null else spec.id },
                     onSize = { sizes[spec.id] = it },
+                    onOpened = { scope.launch { reveal(listState, spec.id, motion) } },
                     onPin = {
                         scope.launch {
                             val ok = requestPin(context, spec)
@@ -155,7 +194,7 @@ fun WidgetTab(padding: PaddingValues) {
                     modifier = Modifier
                         .animateItem(
                             fadeInSpec = motion.fade(),
-                            placementSpec = if (motion.reduce) null else motion.spring(),
+                            placementSpec = placement,
                             fadeOutSpec = motion.fade(),
                         )
                         .padding(horizontal = ScreenMargin)
@@ -163,7 +202,13 @@ fun WidgetTab(padding: PaddingValues) {
                 )
             }
             if (list.isEmpty()) {
-                item(key = "empty") { EmptyNote(R.drawable.ph_magnifying_glass, "Nggak ketemu") }
+                item(key = "empty", contentType = "empty") {
+                    EmptyNote(
+                        R.drawable.ph_magnifying_glass,
+                        "Nggak ketemu",
+                        Modifier.animateItem(fadeInSpec = motion.fade(), placementSpec = null, fadeOutSpec = motion.fade()),
+                    )
+                }
             }
         }
         ToastHost(
@@ -173,19 +218,25 @@ fun WidgetTab(padding: PaddingValues) {
     }
 
     if (kmtOpen) {
+        val route = snapshot.value.route
         KmtSheet(
             onDismiss = { kmtOpen = false },
             fareRupiah = fare,
-            routeLabel = snapshot.route.from.name + "–" + snapshot.route.to.name,
+            routeLabel = route.from.name + "–" + route.to.name,
         )
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedSpecs(
-    list: List<WidgetSpec>,
-    content: @Composable androidx.compose.foundation.lazy.LazyItemScope.(Int, WidgetSpec) -> Unit,
-) {
-    items(count = list.size, key = { list[it].id }) { i -> content(i, list[i]) }
+/** Scrolls just enough that a freshly opened card ends above the nav, without pushing its top off screen. */
+private suspend fun reveal(state: LazyListState, key: Any, motion: DoMotion) {
+    val info = state.layoutInfo
+    val item = info.visibleItemsInfo.firstOrNull { it.key == key } ?: return
+    val visibleEnd = info.viewportEndOffset - info.afterContentPadding
+    val over = item.offset + item.size - visibleEnd
+    if (over <= 0) return
+    val room = item.offset - info.mainAxisItemSpacing
+    val by = minOf(over, room)
+    if (by > 0) state.animateScrollBy(by.toFloat(), motion.gentle())
 }
 
 private fun defaultSize(spec: WidgetSpec): WidgetSize =
@@ -249,35 +300,72 @@ private fun KmtBanner(card: CardScan?, fare: Int, onClick: () -> Unit, modifier:
     }
 }
 
-/** One widget: header row (tile, name, blurb, chevron) and an expandable live preview with sizes and Pasang. */
+/**
+ * One widget: header row (tile, name, blurb, chevron) and an expandable body with a swipeable size pager.
+ * Smoothness: the body's height animates in the layout phase only (no recomposition per frame), and the live
+ * preview is composed only once the expand has settled; until then a cheap silhouette holds its exact place.
+ */
 @Composable
 private fun WidgetCard(
     spec: WidgetSpec,
     expanded: Boolean,
     size: WidgetSize,
-    snapshot: WidgetSnapshot,
+    snapshot: State<WidgetSnapshot>,
     onToggle: () -> Unit,
     onSize: (WidgetSize) -> Unit,
+    onOpened: () -> Unit,
     onPin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = DoTheme.colors
     val motion = DoTheme.motion
+    val haptics = rememberHaptics()
     val chevron by animateFloatAsState(if (expanded) 90f else 0f, animationSpec = motion.spring(), label = "chev")
+    val source = remember { MutableInteractionSource() }
+    val press by rememberPressScale(source, pressedScale = 0.98f)
+    val progress = remember { Animatable(if (expanded) 1f else 0f) }
+    var present by remember { mutableStateOf(expanded) }
+    var live by remember { mutableStateOf(false) }
+    val opened by rememberUpdatedState(onOpened)
+
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            present = true
+            val animated = progress.value < 0.97f
+            if (animated) {
+                launch { progress.animateTo(1f, motion.gentle()) }
+                snapshotFlow { progress.value }.first { it >= 0.97f }
+            }
+            // Let the settled frame (or the tab's first frame) draw before the heavy preview composes.
+            withFrameNanos { }
+            live = true
+            if (animated) opened()
+        } else {
+            progress.animateTo(0f, motion.gentle())
+            present = false
+            live = false
+        }
+    }
+
     val accent = Color(spec.accent)
     Column(
         modifier
+            .graphicsLayer {
+                scaleX = press
+                scaleY = press
+            }
             .fillMaxWidth()
             .clip(CardShape)
-            .background(colors.card)
-            .animateContentSize(motion.spring()),
+            .background(colors.card),
     ) {
-        val source = remember { MutableInteractionSource() }
         Row(
             Modifier
                 .fillMaxWidth()
                 .height(72.dp)
-                .clickable(interactionSource = source, indication = null, onClick = onToggle)
+                .clickable(interactionSource = source, indication = null, role = Role.Button) {
+                    haptics.tick()
+                    onToggle()
+                }
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -297,34 +385,117 @@ private fun WidgetCard(
                 size = 18.dp,
             )
         }
-        AnimatedVisibility(
-            visible = expanded,
-            enter = fadeIn(motion.fade()),
-            exit = fadeOut(motion.fade()),
-        ) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                PreviewStage(spec, size, snapshot)
-                if (spec.sizes.size > 1) {
-                    Spacer(Modifier.height(12.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(spec.sizes, key = { it.name }) { s ->
-                            DoChip(s.label, s == size, { onSize(s) })
+        if (present) {
+            CardBody(
+                spec = spec,
+                size = size,
+                snapshot = snapshot,
+                live = live,
+                onSize = onSize,
+                onPin = onPin,
+                modifier = Modifier.expandReveal { progress.value },
+            )
+        }
+    }
+}
+
+/** Height follows [progress] (0..1) in the layout phase; content fades and drops in, clipped to the animated height. */
+private fun Modifier.expandReveal(progress: () -> Float): Modifier = this
+    .clipToBounds()
+    .layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val h = (placeable.height * progress().coerceIn(0f, 1f)).roundToInt()
+        layout(placeable.width, h) { placeable.placeRelative(0, 0) }
+    }
+    .graphicsLayer {
+        val v = progress().coerceIn(0f, 1f)
+        alpha = v
+        translationY = (1f - v) * -12.dp.toPx()
+    }
+
+/** Size pager (swipe it, or tap a chip), the size note, and Pasang. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CardBody(
+    spec: WidgetSpec,
+    size: WidgetSize,
+    snapshot: State<WidgetSnapshot>,
+    live: Boolean,
+    onSize: (WidgetSize) -> Unit,
+    onPin: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = DoTheme.colors
+    val motion = DoTheme.motion
+    val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
+    val sizes = spec.sizes
+    val start = remember { sizes.indexOf(size).coerceAtLeast(0) }
+    val pager = rememberPagerState(initialPage = start) { sizes.size }
+    // A chip jump skips the pages in between: only its start and target page stay live while it runs.
+    var jumpFrom by remember { mutableIntStateOf(-1) }
+    var jumpTo by remember { mutableIntStateOf(-1) }
+    val report by rememberUpdatedState(onSize)
+
+    LaunchedEffect(pager) {
+        var first = true
+        snapshotFlow { pager.settledPage }.collect { p ->
+            if (!first && jumpTo < 0) haptics.tick()
+            first = false
+            sizes.getOrNull(p)?.let { report(it) }
+        }
+    }
+
+    val current = sizes.getOrElse(pager.currentPage) { size }
+    Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+        PreviewPager(
+            spec = spec,
+            pagerState = pager,
+            snapshot = snapshot,
+            pageLive = { page -> live && (jumpTo < 0 || page == jumpTo || page == jumpFrom) },
+        )
+        if (sizes.size > 1) {
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                sizes.forEachIndexed { i, s ->
+                    DoChip(s.label, s == current, {
+                        if (i != pager.currentPage) {
+                            scope.launch {
+                                jumpFrom = pager.currentPage
+                                jumpTo = i
+                                try {
+                                    if (motion.reduce) pager.scrollToPage(i)
+                                    else pager.animateScrollToPage(i, animationSpec = motion.gentle())
+                                } finally {
+                                    jumpTo = -1
+                                    jumpFrom = -1
+                                }
+                            }
                         }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        sizeNote(spec, size),
-                        style = DoTheme.type.footnote,
-                        color = colors.ink2,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 2,
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    DoButton("Pasang", onPin, icon = R.drawable.ph_plus)
+                    })
                 }
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AnimatedContent(
+                targetState = sizeNote(spec, current),
+                modifier = Modifier.weight(1f),
+                transitionSpec = {
+                    if (motion.reduce) fadeIn(motion.fade()) togetherWith fadeOut(motion.fade())
+                    else (slideInVertically(motion.gentle()) { h -> h / 2 } + fadeIn(motion.fade())) togetherWith
+                        (slideOutVertically(motion.gentle()) { h -> -h / 2 } + fadeOut(motion.fade()))
+                },
+                contentAlignment = Alignment.CenterStart,
+                label = "sizeNote",
+            ) { note ->
+                Text(note, style = DoTheme.type.footnote, color = colors.ink2, maxLines = 2)
+            }
+            Spacer(Modifier.width(12.dp))
+            DoButton("Pasang", onPin, icon = R.drawable.ph_plus)
         }
     }
 }

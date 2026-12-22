@@ -34,6 +34,7 @@ import app.dowidget.design.DoTheme
 import app.dowidget.design.Palette
 import app.dowidget.design.PhIcon
 import app.dowidget.design.R
+import app.dowidget.design.bounceClick
 import kotlinx.coroutines.delay
 
 internal data class ToastData(val id: Long, val text: String, val ok: Boolean)
@@ -88,7 +89,9 @@ internal fun ToastHost(state: ToastState, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(0.dp))
         } else {
             Row(
-                Modifier.padding(horizontal = 24.dp).widthIn(max = 360.dp).clip(CircleShape).background(colors.ink)
+                Modifier.padding(horizontal = 24.dp).widthIn(max = 360.dp)
+                    .bounceClick(haptic = false) { state.dismiss(d.id) } // tap to send it away early
+                    .clip(CircleShape).background(colors.ink)
                     .padding(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

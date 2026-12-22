@@ -1,7 +1,5 @@
 package app.dowidget.widgets.udara
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,102 +13,134 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dowidget.data.WidgetSnapshot
 import app.dowidget.design.R
 import app.dowidget.widgets.WidgetSize
-import app.dowidget.widgets.payung.kit.Aqi
-import app.dowidget.widgets.payung.kit.PCompact
-import app.dowidget.widgets.payung.kit.PEmpty
-import app.dowidget.widgets.payung.kit.PFrame
-import app.dowidget.widgets.payung.kit.PIcon
-import app.dowidget.widgets.payung.kit.PRoll
-import app.dowidget.widgets.payung.kit.PText
-import app.dowidget.widgets.payung.kit.W5Colors
-import app.dowidget.widgets.payung.kit.isCompact
-import app.dowidget.widgets.payung.kit.isWide
-import app.dowidget.widgets.payung.kit.psp
-import app.dowidget.widgets.payung.kit.reduceMotion
-import app.dowidget.widgets.payung.kit.rememberAppeared
-import app.dowidget.widgets.payung.kit.w5Spring
+import app.dowidget.widgets.dpSize
+import app.dowidget.widgets.kartu.A6Aqi
+import app.dowidget.widgets.kartu.A6Colors
+import app.dowidget.widgets.kartu.A6PBar
+import app.dowidget.widgets.kartu.A6PCompact
+import app.dowidget.widgets.kartu.A6PDisc
+import app.dowidget.widgets.kartu.A6PEmpty
+import app.dowidget.widgets.kartu.A6PFrame
+import app.dowidget.widgets.kartu.A6PHeader
+import app.dowidget.widgets.kartu.A6PIcon
+import app.dowidget.widgets.kartu.A6PText
+import app.dowidget.widgets.kartu.A6Type
+import app.dowidget.widgets.kartu.a6Rise
+import app.dowidget.widgets.kartu.a6psp
 
-/** Compose twin of [UdaraWidget]: AQI rolls in, level steps rise one after another up to the current band. */
+/** Compose twin of [UdaraContent] at the catalog bucket size; same structure, cheap to compose (one entrance). */
 @Composable
 fun UdaraPreview(size: WidgetSize, snapshot: WidgetSnapshot, dark: Boolean) {
     val fam = UdaraLogic.fam
-    val ink = W5Colors.ink(dark)
-    val ink2 = W5Colors.ink2(dark)
+    val ink = A6Colors.ink(dark)
+    val ink2 = A6Colors.ink2(dark)
+    val cell = size.dpSize
     val a = snapshot.air
     if (a == null) {
-        PEmpty(size, fam, dark, R.drawable.ph_wind, UdaraLogic.EMPTY)
+        A6PEmpty(size, cell, fam.ground(dark), R.drawable.ph_wind, fam.accent, fam.onAccent, UdaraLogic.EMPTY, UdaraLogic.EMPTY_CHIP, ink, chipColorCompact = ink2)
         return
     }
-    val band = Aqi.band(a.aqi)
-    val bandInk = Aqi.ink(band, dark)
-    if (size.isCompact()) {
-        PCompact(size, fam.ground(dark), R.drawable.ph_wind, band.color, Color.White, "AQI ${a.aqi}", band.label, bandInk, ink2)
+    val band = A6Aqi.band(a.aqi)
+    val bandInk = A6Aqi.ink(band, dark)
+    val onBand = A6Aqi.onBand(band)
+    if (A6Type.compact(size)) {
+        A6PCompact(
+            size, cell, fam.ground(dark), R.drawable.ph_wind, band.color, onBand,
+            a.aqi.toString(), "AQI · " + band.label, bandInk, ink2,
+            trailing = { Box(Modifier.weight(1f)) { PLevelBar(band.index, fam.box(dark)) } },
+        )
         return
     }
-    val wide = size.isWide()
-    PFrame(size, fam.ground(dark)) {
-        Row(Modifier.fillMaxSize()) {
-            Column((if (wide) Modifier.width(112.dp) else Modifier.fillMaxWidth()).fillMaxHeight()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PIcon(R.drawable.ph_wind, 16.dp, band.color)
-                    Spacer(Modifier.width(6.dp))
-                    PText(band.label, psp(12f), bandInk, FontWeight.Bold)
+    val pad = A6Type.padDp(size)
+    val innerW = cell.width.value - 2 * pad
+    val innerH = cell.height.value - 2 * pad
+    A6PFrame(cell, fam.ground(dark), pad.dp) {
+        when (size) {
+            WidgetSize.S4x2 -> Row(Modifier.fillMaxSize()) {
+                val colW = (innerW - 12f) / 2f
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    A6PHeader(R.drawable.ph_wind, band.color, band.label, bandInk)
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        PAqiHero(a.aqi, A6Type.fit(A6Type.hero(cell.height.value), "999", colW), "AQI", ink, ink2)
+                    }
+                    PLevelBar(band.index, fam.box(dark))
                 }
-                Spacer(Modifier.height(2.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    PRoll(a.aqi.toString(), psp(32f, 1f), ink)
-                    Spacer(Modifier.width(4.dp))
-                    PText("AQI", psp(11f), ink2, FontWeight.Bold, modifier = Modifier.padding(bottom = 7.dp))
-                }
-                Spacer(Modifier.weight(1f))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    PLevelBar(band.index, dark, Modifier.weight(1f))
-                    if (!wide) {
-                        Spacer(Modifier.width(6.dp))
-                        PText("PM " + UdaraLogic.pm(a), psp(11f), ink2, FontWeight.Bold, tnum = true)
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(fam.box(dark)).padding(12.dp)) {
+                    Column(Modifier.fillMaxSize()) {
+                        A6PIcon(UdaraLogic.icon(band), 18.dp, band.color)
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                            A6PText(band.advice, a6psp(A6Type.BODY), ink, FontWeight.Bold, maxLines = 2)
+                        }
+                        A6PText("PM2.5 " + UdaraLogic.pm(a) + " µg/m³", a6psp(A6Type.LABEL), ink2, tnum = true)
                     }
                 }
             }
-            if (wide) {
-                Spacer(Modifier.width(14.dp))
-                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(fam.box(dark)).padding(12.dp)) {
-                    Column(Modifier.fillMaxSize()) {
-                        PIcon(if (band.index >= 2) R.drawable.ph_warning else R.drawable.ph_leaf, 18.dp, band.color)
-                        Spacer(Modifier.height(4.dp))
-                        PText(band.advice, psp(15f), ink, FontWeight.Bold, maxLines = 2)
-                        Spacer(Modifier.weight(1f))
-                        PText("PM2.5 " + UdaraLogic.pm(a) + " µg", psp(11f), ink2, FontWeight.Bold, tnum = true)
+            WidgetSize.S4x4 -> Column(Modifier.fillMaxSize()) {
+                A6PHeader(R.drawable.ph_wind, band.color, band.label, bandInk, "PM2.5 " + UdaraLogic.pm(a), ink2)
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    PAqiHero(a.aqi, A6Type.fit(A6Type.hero(cell.height.value), "999", innerW), "AQI", ink, ink2)
+                }
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(fam.box(dark)).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    A6PDisc(UdaraLogic.icon(band), 32.dp, 18.dp, band.color, onBand)
+                    Spacer(Modifier.width(10.dp))
+                    A6PText(band.advice, a6psp(A6Type.BODY), ink, FontWeight.Bold, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(12.dp))
+                PLevelBar(band.index, fam.box(dark))
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth()) {
+                    A6PText(A6Aqi.bands.first().label, a6psp(A6Type.LABEL), ink2, modifier = Modifier.weight(1f))
+                    A6PText(A6Aqi.bands.last().label, a6psp(A6Type.LABEL), ink2, align = TextAlign.End)
+                }
+            }
+            else -> Column(Modifier.fillMaxSize()) {
+                A6PHeader(R.drawable.ph_wind, band.color, band.label, bandInk)
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        PAqiHero(a.aqi, A6Type.fit(A6Type.hero(cell.height.value), "999", innerW), "AQI · PM " + UdaraLogic.pm(a), ink, ink2)
+                        if (innerH >= 200f) {
+                            Spacer(Modifier.height(10.dp))
+                            Box(Modifier.clip(RoundedCornerShape(12.dp)).background(fam.box(dark)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                                A6PText(band.advice, a6psp(A6Type.LABEL), ink, FontWeight.Bold)
+                            }
+                        }
                     }
                 }
+                PLevelBar(band.index, fam.box(dark))
             }
         }
     }
 }
 
 @Composable
-private fun PLevelBar(current: Int, dark: Boolean, modifier: Modifier) {
-    val reduce = reduceMotion()
-    Row(modifier.height(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        for (b in Aqi.bands) {
-            val lit = b.index <= current
-            val appeared = rememberAppeared(Unit, delayMs = 60L * b.index)
-            val target = if (b.index == current && appeared) 12.dp else 6.dp
-            val h by animateDpAsState(target, if (reduce) tween(150) else w5Spring(), label = "level")
-            Box(Modifier.weight(1f).padding(horizontal = 1.dp)) {
-                Box(
-                    Modifier.fillMaxWidth().height(h).clip(RoundedCornerShape(if (b.index == current) 4.dp else 3.dp))
-                        .background(if (lit && appeared) b.color else UdaraLogic.fam.box(dark)),
-                )
+private fun PAqiHero(aqi: Int, heroSp: Float, caption: String, ink: Color, ink2: Color) {
+    Column(Modifier.a6Rise(), horizontalAlignment = Alignment.CenterHorizontally) {
+        A6PText(aqi.toString(), a6psp(heroSp, 1f), ink, FontWeight.Bold, align = TextAlign.Center, tnum = true)
+        A6PText(caption, a6psp(A6Type.LABEL), ink2, align = TextAlign.Center, tnum = true)
+    }
+}
+
+@Composable
+private fun PLevelBar(current: Int, off: Color) {
+    Row(Modifier.fillMaxWidth().height(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (b in A6Aqi.bands) {
+            val on = b.index == current
+            Box(Modifier.weight(1f).padding(horizontal = 1.5.dp), contentAlignment = Alignment.Center) {
+                A6PBar(if (on) 12.dp else 6.dp, if (b.index <= current) b.color else off, if (on) 4.dp else 3.dp)
             }
         }
     }

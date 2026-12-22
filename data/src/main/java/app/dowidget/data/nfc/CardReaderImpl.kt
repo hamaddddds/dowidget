@@ -1,6 +1,6 @@
 /*
- * Read-only NFC card reader for DoWidget. KMT = Sony FeliCa (NfcF); bank cards = IsoDep APDUs.
- * Reading logic ported from osp-kue-reader, Copyright 2026 Akmal (@muhakmal) and contributors,
+ * Read-only NFC card reader for DoWidget. KMT = Sony FeliCa (NfcF, see KmtReader); bank cards = IsoDep APDUs.
+ * Bank card reading ported from osp-kue-reader, Copyright 2026 Akmal (@muhakmal) and contributors,
  * Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0). See data/NOTICE.
  */
 package app.dowidget.data.nfc
@@ -58,51 +58,14 @@ internal class CardReaderImpl(private val clock: () -> Long) : CardReader {
         try {
             f.connect()
             f.timeout = FELICA_TIMEOUT_MS
-            val idm = tag.id
-            val history = readService(f, idm, Felica.SERVICE_HISTORY, 10)
-            val scan = Felica.kmtScan(history, clock())
-            if (scan != null) return CardReadResult.Ok(scan)
-            val attr = readService(f, idm, Felica.SERVICE_ATTRIBUTE, 1).firstOrNull()
-            val bal = attr?.let { Felica.decodeAttributeBalance(it) }
-            if (bal != null && bal <= Felica.MAX_PLAUSIBLE_BALANCE) {
-                return CardReadResult.Ok(CardScan(app.dowidget.data.CardType.KMT, bal, clock(), emptyList()))
+            return when (val r = KmtReader.read(FelicaLink { f.transceive(it) }, tag.id, clock())) {
+                is KmtOutcome.Ok -> CardReadResult.Ok(r.scan)
+                KmtOutcome.Unreadable -> CardReadResult.Failed(MSG_ODD)
+                KmtOutcome.NotKmt -> CardReadResult.Unsupported(MSG_NOT_KMT)
             }
-            return CardReadResult.Failed("Saldo KMT belum kebaca. Coba Dump kartu buat cek isinya.")
         } finally {
             try { f.close() } catch (e: Exception) { }
         }
-    }
-
-    /** Reads [count] blocks at once, falling back to one block per command (some cards limit blocks per read). */
-    private fun readService(f: NfcF, idm: ByteArray, service: Int, count: Int, log: StringBuilder? = null): List<ByteArray> {
-        try {
-            val r = Felica.parseRead(tx(f, Felica.readWithoutEncryption(idm, service, (0 until count).toList()), log))
-            if (r != null && r.ok && r.blocks.isNotEmpty()) return r.blocks
-        } catch (e: TagLostException) {
-            throw e
-        } catch (e: IOException) {
-            // no answer to a multi-block read: try block by block
-        }
-        val out = ArrayList<ByteArray>()
-        for (i in 0 until count) {
-            val r = try {
-                Felica.parseRead(tx(f, Felica.readWithoutEncryption(idm, service, listOf(i)), log))
-            } catch (e: TagLostException) {
-                throw e
-            } catch (e: IOException) {
-                null
-            }
-            if (r == null || !r.ok || r.blocks.isEmpty()) break
-            out += r.blocks[0]
-        }
-        return out
-    }
-
-    private fun tx(f: NfcF, cmd: ByteArray, log: StringBuilder?): ByteArray {
-        log?.append("> ")?.append(cmd.hex())?.append('\n')
-        val r = f.transceive(cmd)
-        log?.append("< ")?.append(r.hex())?.append('\n')
-        return r
     }
 
     private fun readIsoDep(tag: Tag): CardReadResult {
@@ -146,13 +109,14 @@ internal class CardReaderImpl(private val clock: () -> Long) : CardReader {
             f.connect()
             f.timeout = FELICA_TIMEOUT_MS
             val idm = tag.id
+            val link = FelicaLink { f.transceive(it) }
             sb.append("PMm: ").append(f.manufacturer.hex()).append('\n')
             sb.append("System code (poll): ").append(f.systemCode.hex()).append('\n')
             sb.append("Max transceive: ").append(f.maxTransceiveLength).append('\n')
 
             sb.append("\n# Request System Code\n")
             val systems = try {
-                Felica.parseSystemCodes(tx(f, Felica.requestSystemCode(idm), sb))
+                Felica.parseSystemCodes(KmtReader.tx(link, Felica.requestSystemCode(idm), sb))
             } catch (e: IOException) {
                 sb.append("(no answer)\n"); emptyList()
             }
@@ -160,12 +124,8 @@ internal class CardReaderImpl(private val clock: () -> Long) : CardReader {
 
             val targets = LinkedHashMap<Int, ByteArray>()
             for (sys in systems) {
-                val sysIdm = try {
-                    sb.append("\n# Polling %04X\n".format(sys))
-                    Felica.parsePollingIdm(tx(f, Felica.polling(sys), sb))
-                } catch (e: IOException) {
-                    sb.append("(no answer)\n"); null
-                }
+                sb.append("\n# Polling %04X\n".format(sys))
+                val sysIdm = KmtReader.pollIdm(link, sys, sb)
                 if (sysIdm != null) targets[sys] = sysIdm
             }
             if (targets.isEmpty()) targets[-1] = idm
@@ -177,7 +137,7 @@ internal class CardReaderImpl(private val clock: () -> Long) : CardReader {
                 sb.append("# Search Service Code\n")
                 for (index in 0 until 64) {
                     val node = try {
-                        Felica.parseSearchService(f.transceive(Felica.searchServiceCode(sysIdm, index)))
+                        Felica.parseSearchService(link.transceive(Felica.searchServiceCode(sysIdm, index)))
                     } catch (e: IOException) {
                         sb.append("(stops at index ").append(index).append(")\n"); null
                     } ?: break
@@ -188,20 +148,14 @@ internal class CardReaderImpl(private val clock: () -> Long) : CardReader {
                         found += node.code
                     }
                 }
-                val toRead = (found.filter { Felica.isReadableWithoutKey(it) } + Felica.GUESS_SERVICES).distinct()
-                for (svc in toRead) {
-                    sb.append("\n# Read %04X\n".format(svc))
-                    val blocks = readService(f, sysIdm, svc, 12, sb)
-                    sb.append("blocks: ").append(blocks.size).append('\n')
-                    blocks.forEachIndexed { i, blk -> sb.append("  [%02d] ".format(i)).append(blk.hex()).append('\n') }
-                    if (svc == Felica.SERVICE_HISTORY && blocks.isNotEmpty()) {
-                        sb.append("  decode (bal = bytes 10-11 LE, date = bytes 4-5):\n")
-                        blocks.mapNotNull { Felica.decodeHistory(it) }.forEach { r ->
-                            sb.append("   Rp").append(r.balance).append("  ").append(r.year).append('-')
-                                .append(r.month).append('-').append(r.day).append('\n')
-                        }
-                    }
-                }
+                val readable = found.filter { Felica.isReadableWithoutKey(it) }
+                val kmtFirst = listOf(
+                    Felica.SERVICE_KMT_PURSE, Felica.SERVICE_KMT_HISTORY, Felica.SERVICE_KMT_CARD_NO, Felica.SERVICE_KMT_EXTRA,
+                ).filter { it in readable }
+                val toRead = if (readable.isEmpty()) Felica.GUESS_SERVICES else (kmtFirst + readable).distinct()
+                val state = KmtReader.DumpState()
+                for (svc in toRead) KmtReader.dumpService(link, sysIdm, svc, sb, state)
+                state.purseBalance?.let { sb.append("\n=> KMT saldo Rp").append(it).append('\n') }
             }
         } finally {
             try { f.close() } catch (e: Exception) { }
@@ -236,5 +190,7 @@ internal class CardReaderImpl(private val clock: () -> Long) : CardReader {
         const val DUMP_TIMEOUT_MS = 30_000L
         const val MSG_UNSUPPORTED = "Kartu ini nggak bisa dibaca HP"
         const val MSG_MOVED = "Kartunya kegeser. Tempel lagi, tahan sebentar."
+        const val MSG_NOT_KMT = "Ini bukan KMT, atau isinya belum bisa dibaca HP"
+        const val MSG_ODD = "Saldonya kebaca aneh. Tempel lagi, tahan sampai getar."
     }
 }

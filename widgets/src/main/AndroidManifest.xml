@@ -51,8 +51,20 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
-        <!-- Agent 4: KRL/Tumpuk re-render alarm, and Mode Naik station alarms + "Berhenti". -->
+        <!-- KRL/Tumpuk freshness (round 2, A3): the re-render alarm (not exported), and re-arming after boot,
+             app update, clock and time zone changes (system broadcasts allowed in the manifest on Android 8+).
+             Screen on / unlock / minute tick are registered at runtime in KrlTicker (not allowed here).
+             The 15-minute safety net is a WorkManager job (KrlFreshWorker), no manifest entry needed. -->
         <receiver android:name=".krl.KrlTickReceiver" android:exported="false" />
+        <receiver android:name=".krl.KrlSystemReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <!-- Mode Naik station alarms + "Berhenti". -->
         <receiver android:name=".naik.NaikReceiver" android:exported="false" />
     </application>
 </manifest>

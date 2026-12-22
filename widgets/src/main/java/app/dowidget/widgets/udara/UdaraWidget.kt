@@ -27,41 +27,46 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
+import androidx.glance.text.TextAlign
+import androidx.glance.unit.ColorProvider
 import app.dowidget.data.AirQuality
 import app.dowidget.data.WidgetSnapshot
 import app.dowidget.design.R
-import app.dowidget.widgets.ResponsiveSizes
+import app.dowidget.widgets.WidgetSize
 import app.dowidget.widgets.bucketFor
-import app.dowidget.widgets.payung.kit.Aqi
-import app.dowidget.widgets.payung.kit.GBlock
-import app.dowidget.widgets.payung.kit.GCompact
-import app.dowidget.widgets.payung.kit.GEmpty
-import app.dowidget.widgets.payung.kit.GFrame
-import app.dowidget.widgets.payung.kit.GIcon
-import app.dowidget.widgets.payung.kit.GInk
-import app.dowidget.widgets.payung.kit.GText
-import app.dowidget.widgets.payung.kit.W5Colors
-import app.dowidget.widgets.payung.kit.W5Fmt
-import app.dowidget.widgets.payung.kit.boxP
-import app.dowidget.widgets.payung.kit.cp
-import app.dowidget.widgets.payung.kit.groundP
-import app.dowidget.widgets.payung.kit.gsp
-import app.dowidget.widgets.payung.kit.isCompact
-import app.dowidget.widgets.payung.kit.isWide
-import app.dowidget.widgets.payung.kit.loadSnapshot
-import app.dowidget.widgets.payung.kit.openAppAction
-import app.dowidget.widgets.payung.kit.snapshotUpdates
+import app.dowidget.widgets.kartu.A6Aqi
+import app.dowidget.widgets.kartu.A6Bar
+import app.dowidget.widgets.kartu.A6Colors
+import app.dowidget.widgets.kartu.A6Compact
+import app.dowidget.widgets.kartu.A6Disc
+import app.dowidget.widgets.kartu.A6Empty
+import app.dowidget.widgets.kartu.A6Fmt
+import app.dowidget.widgets.kartu.A6Frame
+import app.dowidget.widgets.kartu.A6Header
+import app.dowidget.widgets.kartu.A6Icon
+import app.dowidget.widgets.kartu.A6Ink
+import app.dowidget.widgets.kartu.A6Text
+import app.dowidget.widgets.kartu.A6Type
+import app.dowidget.widgets.kartu.a6LoadSnapshot
+import app.dowidget.widgets.kartu.a6OpenApp
+import app.dowidget.widgets.kartu.a6Updates
+import app.dowidget.widgets.kartu.a6cp
+import app.dowidget.widgets.kartu.a6sp
+import app.dowidget.widgets.kartu.accentP
+import app.dowidget.widgets.kartu.boxP
+import app.dowidget.widgets.kartu.groundP
+import app.dowidget.widgets.kartu.onAccentP
 
-/** Udara: AQI number, a six-step colored level bar with the current step raised, Indonesian label, PM2.5. */
+/** Udara: AQI number as the hero, a six-step level bar with the current step raised, Indonesian label, PM2.5, advice. */
 class UdaraWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode = SizeMode.Responsive(ResponsiveSizes)
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val initial = loadSnapshot(context)
-        val updates = snapshotUpdates(context)
+        val initial = a6LoadSnapshot(context)
+        val updates = a6Updates(context)
         provideContent {
             val snap by updates.collectAsState(initial = initial)
-            UdaraGlance(snap)
+            UdaraContent(snap, System.currentTimeMillis())
         }
     }
 }
@@ -71,78 +76,128 @@ class UdaraWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 internal object UdaraLogic {
-    val fam = W5Colors.Udara
-    const val EMPTY = "Data udara belum ada"
-    fun pm(a: AirQuality): String = W5Fmt.oneDecimal(a.pm25)
+    val fam = A6Colors.Udara
+    const val EMPTY = "Udara belum ada"
+    const val EMPTY_CHIP = "Buka app"
+    fun pm(a: AirQuality): String = A6Fmt.oneDecimal(a.pm25)
+    fun icon(b: A6Aqi.Band): Int = if (b.index >= 2) R.drawable.ph_warning else R.drawable.ph_leaf
 }
 
+/** The real widget content, data in (no DoData, no clock, no network here). [now] is not needed by Udara yet. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-private fun UdaraGlance(snap: WidgetSnapshot) {
+internal fun UdaraContent(snap: WidgetSnapshot, now: Long) {
     val fam = UdaraLogic.fam
-    val context = LocalContext.current
-    val bucket = bucketFor(LocalSize.current)
-    val click = openAppAction(context, "udara")
+    val size = LocalSize.current
+    val bucket = bucketFor(size)
+    val click = a6OpenApp(LocalContext.current, "udara")
     val a = snap.air
     if (a == null) {
-        GEmpty(bucket, fam, click, R.drawable.ph_wind, UdaraLogic.EMPTY)
+        A6Empty(bucket, size, fam.groundP, click, R.drawable.ph_wind, fam.accentP, fam.onAccentP, UdaraLogic.EMPTY, UdaraLogic.EMPTY_CHIP)
         return
     }
-    val band = Aqi.band(a.aqi)
-    val bandP = cp(band.color)
-    val bandInk = cp(Aqi.ink(band, false), Aqi.ink(band, true))
-    if (bucket.isCompact()) {
-        GCompact(bucket, fam.groundP, click, R.drawable.ph_wind, bandP, cp(androidx.compose.ui.graphics.Color.White),
-            "AQI ${a.aqi}", band.label, valueColor = bandInk)
+    val band = A6Aqi.band(a.aqi)
+    val bandP = a6cp(band.color)
+    val bandInk = a6cp(A6Aqi.inkDay(band), A6Aqi.inkNight(band))
+    val onBand = a6cp(A6Aqi.onBand(band))
+    if (A6Type.compact(bucket)) {
+        A6Compact(
+            bucket, size, fam.groundP, click, R.drawable.ph_wind, bandP, onBand,
+            a.aqi.toString(), "AQI · " + band.label, bandInk, A6Ink.ink2,
+            trailing = { Box(modifier = GlanceModifier.defaultWeight()) { LevelBar(band.index, fam.boxP) } },
+        )
         return
     }
-    val wide = bucket.isWide()
-    GFrame(fam.groundP, click) {
-        Row(modifier = GlanceModifier.fillMaxSize()) {
-            Column(modifier = (if (wide) GlanceModifier.width(112.dp) else GlanceModifier.fillMaxWidth()).fillMaxHeight()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    GIcon(R.drawable.ph_wind, 16.dp, bandP)
-                    Spacer(GlanceModifier.width(6.dp))
-                    GText(band.label, gsp(12f), bandInk, FontWeight.Bold)
-                }
-                Spacer(GlanceModifier.height(2.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    GText(a.aqi.toString(), gsp(32f, 1f), GInk.ink, FontWeight.Bold)
-                    Spacer(GlanceModifier.width(4.dp))
-                    GText("AQI", gsp(11f), GInk.ink2, FontWeight.Bold, modifier = GlanceModifier.padding(bottom = 7.dp))
-                }
-                Spacer(GlanceModifier.defaultWeight())
-                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    GLevelBar(band.index, GlanceModifier.defaultWeight())
-                    if (!wide) {
-                        Spacer(GlanceModifier.width(6.dp))
-                        GText("PM " + UdaraLogic.pm(a), gsp(11f), GInk.ink2, FontWeight.Bold)
+    val pad = A6Type.padDp(bucket)
+    val innerW = size.width.value - 2 * pad
+    val innerH = size.height.value - 2 * pad
+    A6Frame(fam.groundP, click, pad.dp) {
+        when (bucket) {
+            WidgetSize.S4x2 -> {
+                // Two balanced columns, both weighted and full height: AQI hero + level bar | advice box.
+                Row(modifier = GlanceModifier.fillMaxSize()) {
+                    val colW = (innerW - 12f) / 2f
+                    Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
+                        A6Header(R.drawable.ph_wind, bandP, band.label, bandInk)
+                        Box(modifier = GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            AqiHero(a.aqi, A6Type.fit(A6Type.hero(size.height.value), "999", colW), "AQI")
+                        }
+                        LevelBar(band.index, fam.boxP)
+                    }
+                    Spacer(GlanceModifier.width(12.dp))
+                    Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight().cornerRadius(14.dp).background(fam.boxP).padding(12.dp)) {
+                        Column(modifier = GlanceModifier.fillMaxSize()) {
+                            A6Icon(UdaraLogic.icon(band), 18.dp, bandP)
+                            Box(modifier = GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                                A6Text(band.advice, a6sp(A6Type.BODY), A6Ink.ink, FontWeight.Bold, maxLines = 2)
+                            }
+                            A6Text("PM2.5 " + UdaraLogic.pm(a) + " µg/m³", a6sp(A6Type.LABEL), A6Ink.ink2)
+                        }
                     }
                 }
             }
-            if (wide) {
-                Spacer(GlanceModifier.width(14.dp))
-                Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight().cornerRadius(14.dp).background(fam.boxP).padding(12.dp)) {
-                    Column(modifier = GlanceModifier.fillMaxSize()) {
-                        GIcon(if (band.index >= 2) R.drawable.ph_warning else R.drawable.ph_leaf, 18.dp, bandP)
-                        Spacer(GlanceModifier.height(4.dp))
-                        GText(band.advice, gsp(15f), GInk.ink, FontWeight.Bold, maxLines = 2)
-                        Spacer(GlanceModifier.defaultWeight())
-                        GText("PM2.5 " + UdaraLogic.pm(a) + " µg", gsp(11f), GInk.ink2, FontWeight.Bold)
+            WidgetSize.S4x4 -> {
+                Column(modifier = GlanceModifier.fillMaxSize()) {
+                    A6Header(R.drawable.ph_wind, bandP, band.label, bandInk, "PM2.5 " + UdaraLogic.pm(a))
+                    Box(modifier = GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        AqiHero(a.aqi, A6Type.fit(A6Type.hero(size.height.value), "999", innerW), "AQI")
                     }
+                    Row(
+                        modifier = GlanceModifier.fillMaxWidth().cornerRadius(14.dp).background(fam.boxP).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        A6Disc(UdaraLogic.icon(band), 32.dp, 18.dp, bandP, onBand)
+                        Spacer(GlanceModifier.width(10.dp))
+                        A6Text(band.advice, a6sp(A6Type.BODY), A6Ink.ink, FontWeight.Bold, modifier = GlanceModifier.defaultWeight())
+                    }
+                    Spacer(GlanceModifier.height(12.dp))
+                    LevelBar(band.index, fam.boxP)
+                    Spacer(GlanceModifier.height(6.dp))
+                    Row(modifier = GlanceModifier.fillMaxWidth()) {
+                        A6Text(A6Aqi.bands.first().label, a6sp(A6Type.LABEL), A6Ink.ink2, modifier = GlanceModifier.defaultWeight())
+                        A6Text(A6Aqi.bands.last().label, a6sp(A6Type.LABEL), A6Ink.ink2, align = TextAlign.End)
+                    }
+                }
+            }
+            else -> {
+                // 2x2 (also a tall 2x2): header, centred AQI hero with its PM line, level bar footer.
+                Column(modifier = GlanceModifier.fillMaxSize()) {
+                    A6Header(R.drawable.ph_wind, bandP, band.label, bandInk)
+                    Box(modifier = GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            AqiHero(a.aqi, A6Type.fit(A6Type.hero(size.height.value), "999", innerW), "AQI · PM " + UdaraLogic.pm(a))
+                            if (innerH >= 200f) {
+                                Spacer(GlanceModifier.height(10.dp))
+                                Box(
+                                    modifier = GlanceModifier.cornerRadius(12.dp).background(fam.boxP).padding(horizontal = 10.dp, vertical = 4.dp),
+                                ) { A6Text(band.advice, a6sp(A6Type.LABEL), A6Ink.ink, FontWeight.Bold) }
+                            }
+                        }
+                    }
+                    LevelBar(band.index, fam.boxP)
                 }
             }
         }
     }
 }
 
-/** Six colored steps; the current one is taller (solid marker, no thin lines). */
+/** Big AQI number with a one-line caption under it, centred. */
 @Composable
-private fun GLevelBar(current: Int, modifier: GlanceModifier) {
-    Row(modifier = modifier.height(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        for (b in Aqi.bands) {
+private fun AqiHero(aqi: Int, heroSp: Float, caption: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        A6Text(aqi.toString(), a6sp(heroSp, 1f), A6Ink.ink, FontWeight.Bold, align = TextAlign.Center)
+        A6Text(caption, a6sp(A6Type.LABEL), A6Ink.ink2, FontWeight.Medium, align = TextAlign.Center)
+    }
+}
+
+/** Six colored steps spanning the width; lit up to the current band, the current one raised (solid, no thin lines). */
+@Composable
+private fun LevelBar(current: Int, off: ColorProvider) {
+    Row(modifier = GlanceModifier.fillMaxWidth().height(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (b in A6Aqi.bands) {
             val on = b.index == current
-            Box(modifier = GlanceModifier.defaultWeight().padding(horizontal = 1.dp)) {
-                GBlock(null, if (on) 12.dp else 6.dp, if (b.index <= current) cp(b.color) else UdaraLogic.fam.boxP, if (on) 4.dp else 3.dp)
+            Box(modifier = GlanceModifier.defaultWeight().padding(horizontal = 1.5.dp), contentAlignment = Alignment.Center) {
+                A6Bar(if (on) 12.dp else 6.dp, if (b.index <= current) a6cp(b.color) else off, if (on) 4.dp else 3.dp)
             }
         }
     }
