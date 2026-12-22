@@ -91,7 +91,10 @@ internal class RenderHarness {
 
     private fun ensureActivity(): Activity {
         activity?.let { return it }
-        val c = Robolectric.buildActivity(Activity::class.java).setup()
+        val c = Robolectric.buildActivity(Activity::class.java)
+        // No action bar / status bar over the capture (build 6 renders had the title bar on top of each widget).
+        c.get().setTheme(android.R.style.Theme_Material_NoActionBar_Fullscreen)
+        c.setup()
         controller = c
         val a = c.get()
         activity = a
