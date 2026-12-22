@@ -1,0 +1,39 @@
+name: probe
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Versions
+        run: |
+          set +e
+          mkdir -p out
+          g(){ curl -s "https://dl.google.com/dl/android/maven2/$1/maven-metadata.xml" | grep -o '<version>[^<]*' | sed 's/<version>//' | tail -${2:-15} | tr '\n' ' '; echo " <- $1"; }
+          {
+          g com/android/tools/build/gradle 25
+          g androidx/compose/compose-bom 10
+          g androidx/compose/material3/material3 12
+          g androidx/compose/foundation/foundation 8
+          g androidx/glance/glance-appwidget 8
+          g androidx/work/work-runtime-ktx 6
+          g androidx/datastore/datastore-preferences 6
+          g androidx/activity/activity-compose 6
+          g androidx/core/core-ktx 8
+          g androidx/core/core-splashscreen 4
+          g androidx/lifecycle/lifecycle-runtime-compose 6
+          g androidx/graphics/graphics-shapes 6
+          g androidx/compose/material/material-icons-core 3
+          echo "--- sdk"; ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools
+          echo "--- java"; java -version 2>&1
+          echo "--- gradle"; gradle --version 2>&1 | head -5
+          } > out/versions.txt
+          cat out/versions.txt
+      - name: Publish
+        run: |
+          cd out && git init -q -b ci-out && git add . && git -c user.name=ci -c user.email=ci@local commit -qm probe
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-out
