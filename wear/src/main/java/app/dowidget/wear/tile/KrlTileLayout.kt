@@ -72,7 +72,7 @@ object KrlTileLayout {
         } else if (next == null) {
             progress = 0f
             if (stale) {
-                center = message(k, "Jadwal belum update", "Buka DoWidget di HP", stale = true)
+                center = message(k, "Jadwal lama", "Buka DoWidget di HP", stale = true)
                 description = "KRL: jadwal belum update. Buka DoWidget di HP."
             } else {
                 val name = state.nickname.ifBlank { "ham" }
