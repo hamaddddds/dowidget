@@ -6,8 +6,8 @@
     <string name="ui_last">Terakhir</string>
     <string name="ui_done_title">Kereta habis</string>
     <string name="ui_done_sub">Sampai besok, %1$s</string>
-    <string name="ui_nodata_title">Buka DoWidget di HP</string>
-    <string name="ui_nodata_sub">biar jadwalnya nyampe</string>
+    <string name="ui_nodata_title">Belum ada jadwal</string>
+    <string name="ui_nodata_sub">Buka DoWidget di HP</string>
     <string name="ui_stale_title">Jadwal lama</string>
     <string name="ui_kmt">KMT</string>
     <string name="ui_kmt_never">Belum pernah scan</string>

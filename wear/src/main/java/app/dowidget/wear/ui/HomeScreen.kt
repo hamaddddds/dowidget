@@ -197,7 +197,7 @@ fun HeroRing(hero: HomeModel.Hero, animate: Boolean, modifier: Modifier = Modifi
             is HomeModel.Hero.NoData -> HeroMessage(
                 icon = R.drawable.ui_train,
                 title = stringResource(if (hero.stale) R.string.ui_stale_title else R.string.ui_nodata_title),
-                sub = stringResource(if (hero.stale) R.string.ui_nodata_title else R.string.ui_nodata_sub),
+                sub = stringResource(R.string.ui_nodata_sub),
                 stale = hero.stale,
             )
         }

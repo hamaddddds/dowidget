@@ -105,11 +105,11 @@ class NaikAlertActivity : ComponentActivity() {
 fun NaikAlertScreen(station: String, demo: Boolean, animate: Boolean = true, onOk: () -> Unit = {}) {
     Box(Modifier.fillMaxSize().background(WC.Ground), contentAlignment = Alignment.Center) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Box(Modifier.size(78.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(if (demo) 62.dp else 78.dp), contentAlignment = Alignment.Center) {
                 if (animate) {
                     val t = rememberInfiniteTransition(label = "ripple")
                     val k by t.animateFloat(
@@ -117,7 +117,7 @@ fun NaikAlertScreen(station: String, demo: Boolean, animate: Boolean = true, onO
                         animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Restart), label = "k",
                     )
                     Box(
-                        Modifier.size(60.dp)
+                        Modifier.size(if (demo) 50.dp else 60.dp)
                             .graphicsLayer {
                                 val s = 1f + 0.3f * k
                                 scaleX = s
@@ -129,7 +129,7 @@ fun NaikAlertScreen(station: String, demo: Boolean, animate: Boolean = true, onO
                     )
                 }
                 Box(
-                    Modifier.size(60.dp).clip(CircleShape).background(WC.Blue),
+                    Modifier.size(if (demo) 50.dp else 60.dp).clip(CircleShape).background(WC.Blue),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
@@ -153,7 +153,7 @@ fun NaikAlertScreen(station: String, demo: Boolean, animate: Boolean = true, onO
                 textAlign = TextAlign.Center,
                 maxLines = 2,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(if (demo) 4.dp else 8.dp))
             Button(
                 onClick = onOk,
                 modifier = Modifier.fillMaxWidth(0.62f),

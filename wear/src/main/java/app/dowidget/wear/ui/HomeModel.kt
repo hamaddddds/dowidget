@@ -51,7 +51,7 @@ object HomeModel {
                 foot = foot(t, platform), progress = next.progress, soon = true, last = next.isLast, stale = stale,
             )
             ms < COUNTDOWN_MS -> Hero.Train(
-                toName = state.toName, big = countdown(ms), bigIsWord = false, sub = "lagi",
+                toName = state.toName, big = (ms / 60_000L).toString(), bigIsWord = false, sub = "mnt lagi",
                 foot = foot(t, platform), progress = next.progress, soon = false, last = next.isLast, stale = stale,
             )
             else -> Hero.Train(
