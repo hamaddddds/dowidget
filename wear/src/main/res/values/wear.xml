@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The phone finds the watch app by this capability (WatchPaths.CAPABILITY_WATCH). -->
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>dowidget_watch</item>
+    </string-array>
+</resources>

@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "DoWidget"
-include(":app", ":design", ":data", ":widgets")
+include(":app", ":design", ":data", ":widgets", ":wear")

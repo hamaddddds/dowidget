@@ -23,7 +23,24 @@ jobs:
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew assembleRelease --continue --stacktrace 2>&1 | tee build.log
+          ./gradlew :app:assembleRelease --continue --stacktrace 2>&1 | tee build.log
+      # Watch app (Wear OS). Own step so a watch error never blocks the phone APK.
+      - name: Build watch
+        id: wear
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew :wear:assembleRelease --continue --stacktrace 2>&1 | tee wear-build.log
+      # Watch renders: app screens and tile on a round screen, plus complication texts.
+      - name: Render watch
+        id: wearrender
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          ./gradlew :wear:testDebugUnitTest --continue --stacktrace 2>&1 | tee wear-render.log
       # Widget renders (Robolectric, NATIVE graphics): every widget x state x size x light/dark to PNG.
       # Separate Gradle invocation after the APK build; never blocks the APK or the release.
       - name: Render widgets
@@ -56,6 +73,16 @@ jobs:
           echo "${{ github.sha }} ${{ steps.build.outcome }} run ${{ github.run_number }}" > out/status.txt
           echo "render ${{ steps.render.outcome }}" >> out/status.txt
           echo "tests ${{ steps.datatests.outcome }}" >> out/status.txt
+          echo "wear ${{ steps.wear.outcome }}" >> out/status.txt
+          echo "wearrender ${{ steps.wearrender.outcome }}" >> out/status.txt
+          if [ "${{ steps.wear.outcome }}" = "success" ]; then cp wear/build/outputs/apk/release/*.apk out/DoWidget-watch.apk; fi
+          cp wear-build.log out/ 2>/dev/null || true
+          if [ -f wear-build.log ]; then grep -E '^(e: )|error:|ERROR:|FAILURE|What went wrong|Could not|> ' wear-build.log | grep -v '^> Task' | head -300 > out/wear-errors.txt || true; fi
+          mkdir -p out/renders-wear
+          if [ -d wear/build/renders ]; then cp -r wear/build/renders/. out/renders-wear/; fi
+          cp wear-render.log out/ 2>/dev/null || true
+          if [ -f wear-render.log ]; then grep -E '^(e: )|error:|FAILURE|What went wrong|Could not|FAILED|Exception' wear-render.log | head -200 > out/wear-render-errors.txt || true; fi
+          for f in wear/build/test-results/testDebugUnitTest/*.xml; do [ -f "$f" ] && grep -o '<testsuite [^>]*' "$f" >> out/wear-tests.txt; done || true
           if [ "${{ steps.build.outcome }}" = "success" ]; then cp app/build/outputs/apk/release/*.apk out/DoWidget.apk; fi
           # renders: PNGs per widget, _sheet_<widget>.png contact sheets, _index.txt, _summary.txt
           mkdir -p out/renders
@@ -90,4 +117,6 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete latest -y --cleanup-tag || true
-          gh release create latest out/DoWidget.apk --prerelease --title "DoWidget build ${{ github.run_number }}" --notes "Build otomatis dari ${{ github.sha }}"
+          assets="out/DoWidget.apk"
+          if [ -f out/DoWidget-watch.apk ]; then assets="$assets out/DoWidget-watch.apk"; fi
+          gh release create latest $assets --prerelease --title "DoWidget build ${{ github.run_number }}" --notes "Build otomatis dari ${{ github.sha }}"
