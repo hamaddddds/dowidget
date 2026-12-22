@@ -62,7 +62,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.coroutines.test)
-    testImplementation(libs.wear.tiles.renderer)
+    debugImplementation(libs.wear.tiles.renderer)
 }
 
 // Round-screen renders go to wear/build/renders (CI copies them to ci-out/renders-wear).
