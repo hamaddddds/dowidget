@@ -15,7 +15,9 @@
     <string name="ui_naik">Mode Naik</string>
     <string name="ui_naik_on">Aktif</string>
     <string name="ui_naik_off">Mati</string>
-    <string name="ui_naik_off_sub">Nyalain di HP pas naik</string>
+    <string name="ui_naik_off_sub">Getar 1 stasiun sebelum turun</string>
+    <string name="ui_naik_start">Naik kereta %1$s</string>
+    <string name="ui_naik_stop">Matikan</string>
     <string name="ui_try_buzz">Coba getar</string>
     <string name="ui_try_buzz_wait">Tunggu 5 dtk…</string>
 

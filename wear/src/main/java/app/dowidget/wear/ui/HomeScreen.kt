@@ -90,7 +90,10 @@ fun HomeScreen(
     animate: Boolean = true,
     focus: HomeSection = HomeSection.Hero,
     onTryBuzz: () -> Unit = {},
+    onStartNaik: () -> Unit = {},
+    onStopNaik: () -> Unit = {},
 ) {
+    val startAt = HomeModel.startLabel(state, now)
     val hero = HomeModel.hero(state, now)
     val rows = HomeModel.rows(state, now)
     val route = HomeModel.route(state, now)
@@ -131,7 +134,7 @@ fun HomeScreen(
                         is Entry.RowE -> TrainRow(e.row, m)
                         Entry.RouteE -> route?.let { RouteCard(it, m) }
                         Entry.KmtE -> kmt?.let { KmtCard(it, m) }
-                        Entry.NaikE -> NaikCard(naikUi, onTryBuzz, m)
+                        Entry.NaikE -> NaikCard(naikUi, onTryBuzz, m, startAt, onStartNaik, onStopNaik)
                     }
                 }
             }
@@ -382,7 +385,14 @@ fun KmtCard(k: HomeModel.Kmt, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun NaikCard(n: HomeModel.Naik, onTryBuzz: () -> Unit, modifier: Modifier = Modifier) {
+fun NaikCard(
+    n: HomeModel.Naik,
+    onTryBuzz: () -> Unit,
+    modifier: Modifier = Modifier,
+    startAt: String? = null,
+    onStart: () -> Unit = {},
+    onStop: () -> Unit = {},
+) {
     var waiting by remember { mutableStateOf(false) }
     LaunchedEffect(waiting) {
         if (waiting) {
@@ -425,6 +435,23 @@ fun NaikCard(n: HomeModel.Naik, onTryBuzz: () -> Unit, modifier: Modifier = Modi
                 Text(text = stringResource(R.string.ui_naik_off_sub), color = WC.Ink2, fontSize = 13.sp)
             }
             Spacer(Modifier.height(8.dp))
+            if (n.active || startAt != null) {
+                Button(
+                    onClick = { if (n.active) onStop() else onStart() },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (n.active) WC.Surface2 else WC.Blue,
+                        contentColor = WC.Ink,
+                    ),
+                    label = {
+                        Text(
+                            text = if (n.active) stringResource(R.string.ui_naik_stop) else stringResource(R.string.ui_naik_start, startAt ?: ""),
+                            fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        )
+                    },
+                )
+                Spacer(Modifier.height(6.dp))
+            }
             Button(
                 onClick = {
                     if (!waiting) {
@@ -434,8 +461,8 @@ fun NaikCard(n: HomeModel.Naik, onTryBuzz: () -> Unit, modifier: Modifier = Modi
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (waiting) WC.Surface2 else WC.Blue,
-                    contentColor = WC.Ink,
+                    containerColor = WC.Surface2,
+                    contentColor = if (waiting) WC.Ink3 else WC.Ink,
                 ),
                 label = {
                     Text(

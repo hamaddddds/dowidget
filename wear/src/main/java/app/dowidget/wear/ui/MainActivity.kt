@@ -13,6 +13,8 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dowidget.wear.data.WatchStore
 import app.dowidget.wear.naik.NaikScheduler
@@ -43,6 +45,20 @@ class MainActivity : ComponentActivity() {
                     onTryBuzz = {
                         val to = naik?.takeIf { it.active }?.toName?.takeIf { it.isNotBlank() } ?: state?.toName
                         NaikScheduler.demo(this@MainActivity, to)
+                    },
+                    onStartNaik = {
+                        val n = HomeModel.startNaik(state, System.currentTimeMillis())
+                        if (n != null) lifecycleScope.launch {
+                            store.saveNaik(n)
+                            NaikScheduler.apply(this@MainActivity, n)
+                        }
+                    },
+                    onStopNaik = {
+                        val off = naik?.copy(active = false, sentAt = System.currentTimeMillis())
+                        lifecycleScope.launch {
+                            store.saveNaik(off)
+                            NaikScheduler.apply(this@MainActivity, off)
+                        }
                     },
                 )
             }

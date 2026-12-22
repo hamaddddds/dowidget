@@ -196,4 +196,19 @@ object HomeModel {
             buzzAt = naik.alertAt.takeIf { it > now }?.let { "Getar ${WatchModel.clock(it)}" },
         )
     }
+
+    /** Mode Naik for the next catchable train, started on the watch itself. null when no train is left. */
+    fun startNaik(state: WatchState?, now: Long): WatchNaik? {
+        state ?: return null
+        val next = WatchModel.next(state, now) ?: return null
+        val t = next.train
+        val sameTrain = state.trains.firstOrNull()?.departAt == t.departAt
+        val stops = if (sameTrain) state.stops.filter { it.at >= t.departAt - 60_000L } else emptyList()
+        val alert = if (stops.size >= 2) stops[stops.size - 2].at else t.arriveAt - 3 * 60_000L
+        return WatchNaik(true, state.toName, stops, alert, t.arriveAt, now)
+    }
+
+    /** Label time for the start button: the next catchable train's departure. */
+    fun startLabel(state: WatchState?, now: Long): String? =
+        WatchModel.next(state, now)?.let { WatchModel.clock(it.train.departAt) }
 }
