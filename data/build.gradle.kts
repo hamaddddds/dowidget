@@ -1,0 +1,21 @@
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.serialization)
+}
+android {
+    namespace = "app.dowidget.data"
+    compileSdk = 37
+    defaultConfig { minSdk = 26 }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}
+dependencies {
+    api(libs.coroutines.android)
+    api(libs.serialization.json)
+    implementation(libs.ktor.client.okhttp)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.serialization.json)
+    api(libs.datastore.preferences)
+    api(libs.work.runtime)
+    implementation(libs.core.ktx)
+    testImplementation(libs.junit)
+}
