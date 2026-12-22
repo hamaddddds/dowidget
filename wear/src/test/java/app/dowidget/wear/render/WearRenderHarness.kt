@@ -1,5 +1,6 @@
 package app.dowidget.wear.render
 
+import app.dowidget.wear.ui.MainActivity
 import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
@@ -87,7 +88,7 @@ internal class WearRenderHarness {
 
     private fun newActivity(): ComponentActivity {
         close()
-        if (useMainActivity) return start(app.dowidget.wear.ui.MainActivity::class.java)
+        if (useMainActivity) return start(MainActivity::class.java)
         return try {
             start(ComponentActivity::class.java)
         } catch (t: Throwable) {
@@ -95,7 +96,7 @@ internal class WearRenderHarness {
             activityNote = "plain ComponentActivity failed, using ui.MainActivity as host:\n${t.stackTraceToString()}"
             close()
             useMainActivity = true
-            start(app.dowidget.wear.ui.MainActivity::class.java)
+            start(MainActivity::class.java)
         }
     }
 

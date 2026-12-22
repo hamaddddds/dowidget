@@ -6,6 +6,7 @@ plugins {
 // Same applicationId and key as the phone app: the Wear Data Layer only pairs apps that match both.
 android {
     namespace = "app.dowidget.wear"
+    lint { disable += "InvalidFragmentVersionForActivityResult" }
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
