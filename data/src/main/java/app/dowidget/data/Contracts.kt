@@ -165,6 +165,8 @@ interface FareRepository { suspend fun fare(route: Route): Fare? }
 interface CardReader {
     /** Call from NfcAdapter.ReaderCallback.onTagDiscovered (background thread is fine). */
     suspend fun read(tag: android.nfc.Tag): CardReadResult
+    /** Raw, human-readable dump of what the card answered (system codes, service codes, blocks), for testing on a real card. */
+    suspend fun dump(tag: android.nfc.Tag): String
 }
 
 interface Stores {
