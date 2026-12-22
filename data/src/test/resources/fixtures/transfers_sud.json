@@ -1,0 +1,304 @@
+{
+ "status": 200,
+ "data": [
+  {
+   "id": "T-KCI-SUD-MRTJ-DKA",
+   "dataType": "INTERNAL",
+   "toStation": {
+    "id": "MRTJ-DKA",
+    "name": "Dukuh Atas BNI",
+    "officialName": "Stasiun Dukuh Atas",
+    "code": "DKA",
+    "operator": "MRTJ",
+    "lines": [
+     "MRTJ:M"
+    ]
+   },
+   "distanceM": 90,
+   "notes": "Keluar lewat pintu B, lalu jalan lewat Terowongan Kendal dan belok kanan",
+   "fromExit": {
+    "id": "KCI-SUD:B",
+    "ref": "B",
+    "name": null,
+    "signs": [
+     {
+      "text": "Jl. Kendal"
+     },
+     {
+      "text": "Jl. Blora"
+     },
+     {
+      "text": "Taman K"
+     },
+     {
+      "text": "MRT Dukuh Atas BNI",
+      "kind": "RAIL",
+      "stationId": "MRTJ-DKA"
+     },
+     {
+      "text": "KCI Sudirman Baru/BNI City",
+      "kind": "RAIL",
+      "stationId": "KCI-SUDB"
+     },
+     {
+      "text": "Transport Hub Dukuh Atas",
+      "kind": "BUS",
+      "stationId": "TJ-B07663P"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T-KCI-SUD-LRTJBDB-DKA",
+   "dataType": "INTERNAL",
+   "toStation": {
+    "id": "LRTJBDB-DKA",
+    "name": "Dukuh Atas Bank Syariah Indonesia",
+    "officialName": "Dukuh Atas",
+    "code": "DKA",
+    "operator": "LRTJBDB",
+    "lines": [
+     "LRTJBDB:BK",
+     "LRTJBDB:CB"
+    ]
+   },
+   "distanceM": 310,
+   "notes": "Keluar lewat pintu C, lalu jalan ke arah JPM Dukuh Atas untuk melanjutkan",
+   "fromExit": {
+    "id": "KCI-SUD:C",
+    "ref": "C",
+    "name": null,
+    "signs": [
+     {
+      "text": "JPM Dukuh Atas"
+     },
+     {
+      "text": "LRT Jabodebek Dukuh Atas Bank Syariah Indonesia",
+      "kind": "RAIL",
+      "stationId": "LRTJBDB-DKA"
+     }
+    ]
+   },
+   "toExit": {
+    "id": "LRTJBDB-DKA:B",
+    "ref": "B",
+    "name": "JPM Dukuh Atas",
+    "signs": [
+     {
+      "text": "JPM Dukuh Atas"
+     },
+     {
+      "text": "Jl. Galunggung"
+     },
+     {
+      "text": "KCI Sudirman",
+      "kind": "RAIL",
+      "stationId": "KCI-SUD"
+     },
+     {
+      "text": "MRT Dukuh Atas BNI (via KCI Sudirman)",
+      "kind": "RAIL",
+      "stationId": "MRTJ-DKA"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T-KCI-SUD-KCI-SUDB",
+   "dataType": "INTERNAL",
+   "toStation": {
+    "id": "KCI-SUDB",
+    "name": "BNI City",
+    "officialName": "SUDIRMAN BARU",
+    "code": "SUDB",
+    "operator": "KCI",
+    "lines": [
+     "KCI:A",
+     "KCI:C"
+    ]
+   },
+   "distanceM": 300,
+   "notes": "Keluar lewat pintu B, lalu jalan lewat terowongan penghubung Sudirman - BNI City",
+   "fromExit": {
+    "id": "KCI-SUD:B",
+    "ref": "B",
+    "name": null,
+    "signs": [
+     {
+      "text": "Jl. Kendal"
+     },
+     {
+      "text": "Jl. Blora"
+     },
+     {
+      "text": "Taman K"
+     },
+     {
+      "text": "MRT Dukuh Atas BNI",
+      "kind": "RAIL",
+      "stationId": "MRTJ-DKA"
+     },
+     {
+      "text": "KCI Sudirman Baru/BNI City",
+      "kind": "RAIL",
+      "stationId": "KCI-SUDB"
+     },
+     {
+      "text": "Transport Hub Dukuh Atas",
+      "kind": "BUS",
+      "stationId": "TJ-B07663P"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T-KCI-SUD-XTJ1",
+   "dataType": "INTERNAL",
+   "toStation": {
+    "id": "TJ-H00047P",
+    "name": "Dukuh Atas",
+    "officialName": "Dukuh Atas",
+    "code": "H00047P",
+    "operator": "TJ",
+    "lines": [
+     "TJ:1",
+     "TJ:1B",
+     "TJ:51ST",
+     "TJ:6B"
+    ]
+   },
+   "distanceM": 310,
+   "notes": "Keluar lewat pintu A, belok kiri, lalu jalan terus di trotoar sampai tangga naik halte Dukuh Atas/Galunggung, lalu belok kanan di JPO",
+   "fromExit": {
+    "id": "KCI-SUD:A",
+    "ref": "A",
+    "name": null,
+    "signs": [
+     {
+      "text": "JXB buy local!"
+     },
+     {
+      "text": "Skate Park Dukuh Atas"
+     },
+     {
+      "text": "Jl. Jenderal Sudirman"
+     },
+     {
+      "text": "Jl. Galunggung"
+     },
+     {
+      "text": "TransJakarta Dukuh Atas",
+      "kind": "BUS",
+      "stationId": "TJ-H00047P"
+     },
+     {
+      "text": "TransJakarta Galunggung",
+      "kind": "BUS",
+      "stationId": "TJ-H00283P"
+     },
+     {
+      "text": "Wisma Indocement"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T-KCI-SUD-XTJ2",
+   "dataType": "INTERNAL",
+   "toStation": {
+    "id": "TJ-H00283P",
+    "name": "Galunggung",
+    "officialName": "Galunggung",
+    "code": "H00283P",
+    "operator": "TJ",
+    "lines": [
+     "TJ:4",
+     "TJ:6"
+    ]
+   },
+   "distanceM": 310,
+   "notes": "Keluar lewat pintu A, belok kiri, lalu jalan terus di trotoar sampai tangga naik halte Dukuh Atas/Galunggung, lalu belok kiri di JPO",
+   "fromExit": {
+    "id": "KCI-SUD:A",
+    "ref": "A",
+    "name": null,
+    "signs": [
+     {
+      "text": "JXB buy local!"
+     },
+     {
+      "text": "Skate Park Dukuh Atas"
+     },
+     {
+      "text": "Jl. Jenderal Sudirman"
+     },
+     {
+      "text": "Jl. Galunggung"
+     },
+     {
+      "text": "TransJakarta Dukuh Atas",
+      "kind": "BUS",
+      "stationId": "TJ-H00047P"
+     },
+     {
+      "text": "TransJakarta Galunggung",
+      "kind": "BUS",
+      "stationId": "TJ-H00283P"
+     },
+     {
+      "text": "Wisma Indocement"
+     }
+    ]
+   }
+  },
+  {
+   "id": "KCI-SUD->TJ-H00118P",
+   "dataType": "INTERNAL",
+   "toStation": {
+    "id": "TJ-H00118P",
+    "name": "Flyover Kuningan",
+    "officialName": "Flyover Kuningan",
+    "code": "H00118P",
+    "operator": "TJ",
+    "lines": [
+     "TJ:13E",
+     "TJ:6",
+     "TJ:L13E"
+    ]
+   },
+   "distanceM": 560,
+   "notes": "Keluar lewat pintu B, lalu jalan sekitar 560 m ke halte Flyover Kuningan",
+   "fromExit": {
+    "id": "KCI-SUD:B",
+    "ref": "B",
+    "name": null,
+    "signs": [
+     {
+      "text": "Jl. Kendal"
+     },
+     {
+      "text": "Jl. Blora"
+     },
+     {
+      "text": "Taman K"
+     },
+     {
+      "text": "MRT Dukuh Atas BNI",
+      "kind": "RAIL",
+      "stationId": "MRTJ-DKA"
+     },
+     {
+      "text": "KCI Sudirman Baru/BNI City",
+      "kind": "RAIL",
+      "stationId": "KCI-SUDB"
+     },
+     {
+      "text": "Transport Hub Dukuh Atas",
+      "kind": "BUS",
+      "stationId": "TJ-B07663P"
+     }
+    ]
+   }
+  }
+ ]
+}

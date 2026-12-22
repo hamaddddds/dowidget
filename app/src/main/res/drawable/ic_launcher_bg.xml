@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#0B78BD" /></shape>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Solid KRL blue with one lighter top band for depth. -->
+    <path android:fillColor="#0B78BD" android:pathData="M0,0H108V108H0Z" />
+    <path android:fillColor="#1491DC" android:pathData="M0,0H108V42Q54,50 0,42Z" />
+</vector>

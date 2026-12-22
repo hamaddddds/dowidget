@@ -1,0 +1,18 @@
+{
+ "Infogempa": {
+  "gempa": {
+   "Tanggal": "22 Des 2026",
+   "Jam": "07:12:33 WIB",
+   "DateTime": "2026-12-22T00:12:33+00:00",
+   "Coordinates": "-7.45,106.51",
+   "Lintang": "7.45 LS",
+   "Bujur": "106.51 BT",
+   "Magnitude": "4.8",
+   "Kedalaman": "10 km",
+   "Wilayah": "Pusat gempa berada di laut 85 km BaratDaya Kab. Sukabumi",
+   "Potensi": "Gempa ini dirasakan untuk diteruskan pada masyarakat",
+   "Dirasakan": "III Sukabumi, II Cianjur",
+   "Shakemap": "20261222071233.mmi.jpg"
+  }
+ }
+}

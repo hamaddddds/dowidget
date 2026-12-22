@@ -1,0 +1,41 @@
+{
+ "status": 200,
+ "data": {
+  "id": "KCI-KRI",
+  "name": "Kranji",
+  "officialName": "KRANJI",
+  "code": "KRI",
+  "regionCode": "CGK",
+  "operator": "KCI",
+  "lines": [
+   "KCI:C"
+  ],
+  "amenities": [
+   {
+    "type": "TOILET"
+   },
+   {
+    "type": "PRAYING_ROOM"
+   },
+   {
+    "type": "ESCALATOR_PAID"
+   },
+   {
+    "type": "ELEVATOR_PAID"
+   },
+   {
+    "type": "CHARGING_STATION"
+   },
+   {
+    "type": "PARKING"
+   },
+   {
+    "type": "BIKE_PARKING"
+   }
+  ],
+  "latitude": -6.2244,
+  "longitude": 106.9798,
+  "score": 46,
+  "searchable": true
+ }
+}

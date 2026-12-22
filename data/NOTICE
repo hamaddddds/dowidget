@@ -1,0 +1,25 @@
+DoWidget :data module
+=====================
+
+Card reading (data/src/main/java/app/dowidget/data/nfc/) is ported from:
+
+  OSP KUE Reader (Indonesian Electronic Money Card Reader)
+  https://github.com/muhakmal/osp-kue-reader
+  Copyright 2026 Akmal (@muhakmal) and contributors.
+  Licensed under the Apache License, Version 2.0. You may obtain a copy of the License at
+  http://www.apache.org/licenses/LICENSE-2.0
+
+  Its NOTICE states: "Mandiri e-money" is a trademark of PT Bank Mandiri (Persero) Tbk. "Flazz" is a trademark of
+  PT Bank Central Asia Tbk. "TapCash" is a trademark of PT Bank Negara Indonesia (Persero) Tbk. "Brizzi" is a
+  trademark of PT Bank Rakyat Indonesia (Persero) Tbk. "JakCard" is a trademark of PT Bank DKI. "KMT / Kartu Multi
+  Trip" is a trademark of PT Kereta Commuter Indonesia. That project, and DoWidget, are not affiliated with,
+  endorsed by, or sponsored by any of these entities.
+
+  Changes in DoWidget: rewritten as Android-free functions, signed amounts, block-by-block FeliCa fallback,
+  read-only discovery commands for a diagnostic dump, JakCard and Flazz history left out.
+
+Data sources (not code):
+  - Commute API by shiorilabs, https://data.commute.shiorilabs.id, data under ODbL-1.0 (attribution + share-alike).
+  - Open-Meteo weather and air quality, https://open-meteo.com, CC BY 4.0.
+  - BMKG earthquake feed, https://data.bmkg.go.id.
+  - Holidays: SKB 3 Menteri on national holidays and cuti bersama 2026 and 2027.

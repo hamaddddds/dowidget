@@ -1,0 +1,525 @@
+{
+ "status": 200,
+ "data": [
+  {
+   "id": "KCI-SUD-5032",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5032",
+   "estimatedDeparture": "07:02:00",
+   "estimatedArrival": "08:10:00",
+   "boundFor": "Cikarang",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5519",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5519",
+   "estimatedDeparture": "07:07:00",
+   "estimatedArrival": "07:33:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5039",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5039",
+   "estimatedDeparture": "07:13:00",
+   "estimatedArrival": "07:30:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5041",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5041",
+   "estimatedDeparture": "07:17:00",
+   "estimatedArrival": "07:43:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-6010",
+   "stationId": "KCI-SUD",
+   "tripNumber": "6010",
+   "estimatedDeparture": "07:19:00",
+   "estimatedArrival": "07:52:00",
+   "boundFor": "Bekasi",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5710",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5710",
+   "estimatedDeparture": "07:23:00",
+   "estimatedArrival": "07:25:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5711",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5711",
+   "estimatedDeparture": "07:24:00",
+   "estimatedArrival": "07:41:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5521",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5521",
+   "estimatedDeparture": "07:29:00",
+   "estimatedArrival": "07:54:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5034",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5034",
+   "estimatedDeparture": "07:31:00",
+   "estimatedArrival": "08:31:00",
+   "boundFor": "Cikarang",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5043",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5043",
+   "estimatedDeparture": "07:37:00",
+   "estimatedArrival": "08:02:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5713",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5713",
+   "estimatedDeparture": "07:43:00",
+   "estimatedArrival": "08:00:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-6012",
+   "stationId": "KCI-SUD",
+   "tripNumber": "6012",
+   "estimatedDeparture": "07:46:00",
+   "estimatedArrival": "08:18:00",
+   "boundFor": "Bekasi",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5523",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5523",
+   "estimatedDeparture": "07:47:00",
+   "estimatedArrival": "08:13:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5036",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5036",
+   "estimatedDeparture": "07:50:00",
+   "estimatedArrival": "08:51:00",
+   "boundFor": "Cikarang",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5045",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5045",
+   "estimatedDeparture": "07:54:00",
+   "estimatedArrival": "08:10:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5712",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5712",
+   "estimatedDeparture": "07:56:00",
+   "estimatedArrival": "07:58:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5047",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5047",
+   "estimatedDeparture": "07:59:00",
+   "estimatedArrival": "08:16:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5038",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5038",
+   "estimatedDeparture": "08:01:00",
+   "estimatedArrival": "09:11:00",
+   "boundFor": "Cikarang",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5525",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5525",
+   "estimatedDeparture": "08:08:00",
+   "estimatedArrival": "08:33:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5049",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5049",
+   "estimatedDeparture": "08:15:00",
+   "estimatedArrival": "08:40:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5714",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5714",
+   "estimatedDeparture": "08:15:00",
+   "estimatedArrival": "08:17:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5040",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5040",
+   "estimatedDeparture": "08:19:00",
+   "estimatedArrival": "08:55:00",
+   "boundFor": "Bekasi",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5527",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5527",
+   "estimatedDeparture": "08:24:00",
+   "estimatedArrival": "08:52:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5716",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5716",
+   "estimatedDeparture": "08:25:00",
+   "estimatedArrival": "08:28:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5715",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5715",
+   "estimatedDeparture": "08:28:00",
+   "estimatedArrival": "08:48:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5042",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5042",
+   "estimatedDeparture": "08:30:00",
+   "estimatedArrival": "09:04:00",
+   "boundFor": "Bekasi",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5044",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5044",
+   "estimatedDeparture": "08:36:00",
+   "estimatedArrival": "09:09:00",
+   "boundFor": "Bekasi",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5051",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5051",
+   "estimatedDeparture": "08:36:00",
+   "estimatedArrival": "09:03:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5717",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5717",
+   "estimatedDeparture": "08:41:00",
+   "estimatedArrival": "08:58:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5053",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5053",
+   "estimatedDeparture": "08:45:00",
+   "estimatedArrival": "09:04:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5718",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5718",
+   "estimatedDeparture": "08:48:00",
+   "estimatedArrival": "08:50:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5529",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5529",
+   "estimatedDeparture": "08:51:00",
+   "estimatedArrival": "09:19:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-6018",
+   "stationId": "KCI-SUD",
+   "tripNumber": "6018",
+   "estimatedDeparture": "08:54:00",
+   "estimatedArrival": "09:47:00",
+   "boundFor": "Cikarang",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5046",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5046",
+   "estimatedDeparture": "08:57:00",
+   "estimatedArrival": "09:35:00",
+   "boundFor": "Bekasi",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5055",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5055",
+   "estimatedDeparture": "08:57:00",
+   "estimatedArrival": "09:14:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5720",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5720",
+   "estimatedDeparture": "09:07:00",
+   "estimatedArrival": "09:09:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5719",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5719",
+   "estimatedDeparture": "09:09:00",
+   "estimatedArrival": "09:34:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5057",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5057",
+   "estimatedDeparture": "09:13:00",
+   "estimatedArrival": "09:31:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5722",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5722",
+   "estimatedDeparture": "09:14:00",
+   "estimatedArrival": "09:16:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5048",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5048",
+   "estimatedDeparture": "09:19:00",
+   "estimatedArrival": "09:51:00",
+   "boundFor": "Bekasi",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5721",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5721",
+   "estimatedDeparture": "09:21:00",
+   "estimatedArrival": "09:38:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-6020",
+   "stationId": "KCI-SUD",
+   "tripNumber": "6020",
+   "estimatedDeparture": "09:24:00",
+   "estimatedArrival": "10:29:00",
+   "boundFor": "Cikarang",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5059",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5059",
+   "estimatedDeparture": "09:25:00",
+   "estimatedArrival": "09:43:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5531",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5531",
+   "estimatedDeparture": "09:29:00",
+   "estimatedArrival": "09:58:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5050",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5050",
+   "estimatedDeparture": "09:38:00",
+   "estimatedArrival": "10:37:00",
+   "boundFor": "Cikarang",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5533",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5533",
+   "estimatedDeparture": "09:38:00",
+   "estimatedArrival": "10:03:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5061",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5061",
+   "estimatedDeparture": "09:45:00",
+   "estimatedArrival": "10:10:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5724",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5724",
+   "estimatedDeparture": "09:45:00",
+   "estimatedArrival": "09:47:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5726",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5726",
+   "estimatedDeparture": "09:50:00",
+   "estimatedArrival": "09:52:00",
+   "boundFor": "Manggarai",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5537",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5537",
+   "estimatedDeparture": "09:54:00",
+   "estimatedArrival": "10:19:00",
+   "boundFor": "Kampung Bandan",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-6022",
+   "stationId": "KCI-SUD",
+   "tripNumber": "6022",
+   "estimatedDeparture": "09:54:00",
+   "estimatedArrival": "10:24:00",
+   "boundFor": "Bekasi",
+   "lineCode": "C",
+   "dayMask": 7
+  },
+  {
+   "id": "KCI-SUD-5723",
+   "stationId": "KCI-SUD",
+   "tripNumber": "5723",
+   "estimatedDeparture": "09:58:00",
+   "estimatedArrival": "10:15:00",
+   "boundFor": "Angke",
+   "lineCode": "C",
+   "dayMask": 7
+  }
+ ]
+}

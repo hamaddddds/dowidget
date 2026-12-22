@@ -1,0 +1,89 @@
+{
+ "status": 200,
+ "data": {
+  "from": {
+   "id": "KCI-KRI",
+   "name": "Kranji"
+  },
+  "to": {
+   "id": "KCI-SUD",
+   "name": "Sudirman"
+  },
+  "legs": [
+   {
+    "type": "RIDE",
+    "line": "KCI:C",
+    "operator": "KCI",
+    "from": {
+     "id": "KCI-KRI",
+     "name": "Kranji"
+    },
+    "to": {
+     "id": "KCI-SUD",
+     "name": "Sudirman"
+    },
+    "stationCount": 9,
+    "stops": [
+     {
+      "id": "KCI-KRI",
+      "name": "Kranji"
+     },
+     {
+      "id": "KCI-CUK",
+      "name": "Cakung"
+     },
+     {
+      "id": "KCI-KLDB",
+      "name": "Klender Baru"
+     },
+     {
+      "id": "KCI-BUA",
+      "name": "Buaran"
+     },
+     {
+      "id": "KCI-KLD",
+      "name": "Klender"
+     },
+     {
+      "id": "KCI-JNG",
+      "name": "Jatinegara"
+     },
+     {
+      "id": "KCI-MTR",
+      "name": "Matraman"
+     },
+     {
+      "id": "KCI-MRI",
+      "name": "Manggarai"
+     },
+     {
+      "id": "KCI-SUD",
+      "name": "Sudirman"
+     }
+    ],
+    "headsign": "Angke via Manggarai",
+    "distanceM": 18132,
+    "platformCode": "2",
+    "carPosition": 1,
+    "carPositionFor": "KCI-SUD:B"
+   }
+  ],
+  "segments": [
+   {
+    "operator": "KCI",
+    "from": {
+     "id": "KCI-KRI",
+     "name": "Kranji"
+    },
+    "to": {
+     "id": "KCI-SUD",
+     "name": "Sudirman"
+    },
+    "fare": 3000
+   }
+  ],
+  "totalFare": 3000,
+  "totalDistanceM": 18132,
+  "transferCount": 0
+ }
+}

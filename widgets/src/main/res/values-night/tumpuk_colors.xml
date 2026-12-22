@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tumpuk_card">#FF1C1C1E</color>
+    <color name="tumpuk_box">#FF2C2C2E</color>
+    <color name="tumpuk_ink">#FFFFFFFF</color>
+    <color name="tumpuk_ink2">#99EBEBF5</color>
+</resources>

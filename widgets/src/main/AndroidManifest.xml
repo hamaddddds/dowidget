@@ -41,5 +41,18 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kartu_widget_info" />
         </receiver>
+        <!-- Agent 5: meal reminders (alarms + notification actions), and re-arming after reboot / update / clock change. -->
+        <receiver android:name=".makan.MakanAlarmReceiver" android:exported="false" />
+        <receiver android:name=".makan.MakanBootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <!-- Agent 4: KRL/Tumpuk re-render alarm, and Mode Naik station alarms + "Berhenti". -->
+        <receiver android:name=".krl.KrlTickReceiver" android:exported="false" />
+        <receiver android:name=".naik.NaikReceiver" android:exported="false" />
     </application>
 </manifest>

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- KRL: one widget, six layouts (1x1 .. 4x4) via Glance SizeMode.Responsive. Default 2x2; shrinks to 1x1. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="57dp" android:minHeight="57dp"
-    android:minResizeWidth="57dp" android:minResizeHeight="57dp"
+    android:minWidth="110dp" android:minHeight="110dp"
+    android:minResizeWidth="40dp" android:minResizeHeight="40dp"
     android:targetCellWidth="2" android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/glance_default_loading_layout" />
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewLayout="@layout/krl_preview"
+    android:previewImage="@drawable/krl_preview_image"
+    android:description="@string/krl_widget_description" />

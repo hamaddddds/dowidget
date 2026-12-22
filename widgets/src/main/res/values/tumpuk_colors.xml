@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tumpuk cards follow the launcher's light/dark mode (values-night). -->
+    <color name="tumpuk_card">#FFFFFFFF</color>
+    <color name="tumpuk_box">#FFE5E5EA</color>
+    <color name="tumpuk_ink">#FF000000</color>
+    <color name="tumpuk_ink2">#993C3C43</color>
+</resources>

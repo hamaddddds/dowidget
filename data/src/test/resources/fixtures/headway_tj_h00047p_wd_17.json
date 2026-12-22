@@ -1,0 +1,33 @@
+{
+ "status": 200,
+ "data": [
+  {
+   "line": "TJ:1",
+   "headwayS": 161,
+   "source": "STOP",
+   "serviceHours": {
+    "allDay": true
+   },
+   "basis": "INTERPOLATED",
+   "scheduledS": 120
+  },
+  {
+   "line": "TJ:1B",
+   "headwayS": 759,
+   "source": "LINE",
+   "basis": "SCALED",
+   "scheduledS": 600
+  },
+  {
+   "line": "TJ:6B",
+   "headwayS": 790,
+   "source": "STOP",
+   "serviceHours": {
+    "start": "05:00",
+    "end": "22:00"
+   },
+   "basis": "INTERPOLATED",
+   "scheduledS": 225
+  }
+ ]
+}

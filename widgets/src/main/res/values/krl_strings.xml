@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="krl_widget_description">Kereta berikutnya. Kecil cuma tujuan, besar lengkap sama gerbong, tarif, saldo.</string>
+    <string name="tumpuk_widget_description">Widget DoWidget ditumpuk jadi satu. Geser buat ganti.</string>
+    <string name="naik_channel_name">Mode Naik</string>
+    <string name="naik_channel_desc">Perjalanan kereta yang lagi jalan</string>
+    <string name="naik_alert_channel_name">Siap-siap turun</string>
+    <string name="naik_alert_channel_desc">Satu stasiun sebelum tujuan</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-sized single-line bold text for the KRL widget: fits its box at any font scale. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/krl_auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="start|center_vertical"
+    android:maxLines="1"
+    android:includeFontPadding="false"
+    android:textColor="#FFFFFFFF"
+    android:fontFamily="sans-serif"
+    android:textStyle="bold"
+    android:letterSpacing="-0.02"
+    android:fontFeatureSettings="tnum"
+    android:textSize="17sp"
+    android:autoSizeTextType="uniform"
+    android:autoSizeMinTextSize="8sp"
+    android:autoSizeMaxTextSize="72sp"
+    android:autoSizeStepGranularity="1sp" />

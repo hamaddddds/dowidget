@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M40,34h28a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8H40a8,8 0,0 1,-8 -8V42a8,8 0,0 1,8 -8z" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- DoWidget icon v5: KRL train front, two widget-tile windows. Art stays inside the 66dp safe circle. -->
+    <group android:name="train" android:pivotX="54" android:pivotY="54">
+        <path android:name="body" android:fillColor="#FFFFFF" android:pathData="M46,29H62A15,15 0 0,1 77,44V68A5,5 0 0,1 72,73H36A5,5 0 0,1 31,68V44A15,15 0 0,1 46,29Z" />
+        <path android:name="band" android:fillColor="#FFD60A" android:pathData="M31,57H77V67H31V57Z" />
+        <group android:name="windows" android:pivotX="54" android:pivotY="43.5">
+            <path android:name="win_left" android:fillColor="#0A2540" android:pathData="M40.5,35H46.5A5.5,5.5 0 0,1 52,40.5V46.5A5.5,5.5 0 0,1 46.5,52H40.5A5.5,5.5 0 0,1 35,46.5V40.5A5.5,5.5 0 0,1 40.5,35Z" />
+            <path android:name="win_right" android:fillColor="#0A2540" android:pathData="M61.5,35H67.5A5.5,5.5 0 0,1 73,40.5V46.5A5.5,5.5 0 0,1 67.5,52H61.5A5.5,5.5 0 0,1 56,46.5V40.5A5.5,5.5 0 0,1 61.5,35Z" />
+        </group>
+        <group android:name="lights">
+            <path android:name="light_left" android:fillColor="#0A2540" android:pathData="M37.1,62A3.4,3.4 0 1,1 43.9,62A3.4,3.4 0 1,1 37.1,62Z" />
+            <path android:name="light_right" android:fillColor="#0A2540" android:pathData="M64.1,62A3.4,3.4 0 1,1 70.9,62A3.4,3.4 0 1,1 64.1,62Z" />
+        </group>
+        <path android:name="bumper" android:fillColor="#0A2540" android:pathData="M35.5,72H72.5A1.5,1.5 0 0,1 74,73.5V76A4,4 0 0,1 70,80H38A4,4 0 0,1 34,76V73.5A1.5,1.5 0 0,1 35.5,72Z" />
+    </group>
 </vector>

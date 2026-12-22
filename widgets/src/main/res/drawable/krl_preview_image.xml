@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker preview for launchers before Android 12: the 2x2 KRL widget, drawn as shapes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="130dp" android:height="130dp"
+    android:viewportWidth="130" android:viewportHeight="130">
+    <path android:fillColor="#FF0B78BD" android:pathData="M22,0H108A22,22 0,0 1,130 22V108A22,22 0,0 1,108 130H22A22,22 0,0 1,0 108V22A22,22 0,0 1,22 0Z" />
+    <group android:translateX="14" android:translateY="15" android:scaleX="0.06" android:scaleY="0.06">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M184,24H72A32,32,0,0,0,40,56V184a32,32,0,0,0,32,32h8L65.6,235.2a8,8,0,1,0,12.8,9.6L100,216h56l21.6,28.8a8,8,0,1,0,12.8-9.6L176,216h8a32,32,0,0,0,32-32V56A32,32,0,0,0,184,24ZM84,184a12,12,0,1,1,12-12A12,12,0,0,1,84,184Zm36-64H56V80h64Zm52,64a12,12,0,1,1,12-12A12,12,0,0,1,172,184Zm28-64H136V80h64Z" />
+    </group>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M36,17h46a5,5 0,0 1,0 10h-46a5,5 0,0 1,0 -10Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M14,62h18v24h-18Z M40,62h18v24h-18Z M66,70h6v6h-6Z M66,80h6v6h-6Z M80,62h18v24h-18Z" />
+    <path android:fillColor="#3DFFFFFF" android:pathData="M16,96h98a2.5,2.5 0,0 1,0 5h-98a2.5,2.5 0,0 1,0 -5Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M16,96h62a2.5,2.5 0,0 1,0 5h-62a2.5,2.5 0,0 1,0 -5Z" />
+    <path android:fillColor="#C7FFFFFF" android:pathData="M14,108h40a3,3 0,0 1,0 6h-40a3,3 0,0 1,0 -6Z" />
+</vector>
