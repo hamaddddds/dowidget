@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- W3: watch app + Mode Naik copy. Casual Indonesian, few words. -->
+    <string name="ui_to">ke %1$s</string>
+    <string name="ui_next_header">Berikutnya</string>
+    <string name="ui_last">Terakhir</string>
+    <string name="ui_done_title">Kereta habis</string>
+    <string name="ui_done_sub">Sampai besok, %1$s</string>
+    <string name="ui_nodata_title">Buka DoWidget di HP</string>
+    <string name="ui_nodata_sub">biar jadwalnya nyampe</string>
+    <string name="ui_stale_title">Jadwal lama</string>
+    <string name="ui_kmt">KMT</string>
+    <string name="ui_kmt_never">Belum pernah scan</string>
+    <string name="ui_kmt_never_sub">Tempel KMT di HP</string>
+    <string name="ui_naik">Mode Naik</string>
+    <string name="ui_naik_on">Aktif</string>
+    <string name="ui_naik_off">Mati</string>
+    <string name="ui_naik_off_sub">Nyalain di HP pas naik</string>
+    <string name="ui_try_buzz">Coba getar</string>
+    <string name="ui_try_buzz_wait">Tunggu 5 dtk…</string>
+
+    <string name="naik_channel_trip">Mode Naik</string>
+    <string name="naik_channel_trip_desc">Perjalanan yang lagi diikuti</string>
+    <string name="naik_channel_alert">Turun berikutnya</string>
+    <string name="naik_channel_alert_desc">Getar kuat satu stasiun sebelum turun</string>
+    <string name="naik_alert_title">Turun berikutnya</string>
+    <string name="naik_alert_demo">Coba getar</string>
+    <string name="naik_ok">Oke</string>
+    <string name="naik_station_fallback">stasiunmu</string>
+</resources>

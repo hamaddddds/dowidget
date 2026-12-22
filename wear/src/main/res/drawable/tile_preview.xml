@@ -1,5 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- STUB (owner replaces). -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M4,4h16v16h-16z" />
+<!--
+  W1: tile picker preview for the KRL tile: black round face, grey track, blue progress ring (about 70%),
+  a small label bar, a big "7" with "mnt", the "Berangkat" line and the "Lalu" pill. Shapes only (no text in vectors).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- ground -->
+    <path android:fillColor="#FF000000"
+        android:pathData="M100,0A100,100 0,1 1,100 200A100,100 0,1 1,100 0Z" />
+    <!-- ring track -->
+    <path android:strokeColor="#FF22262E" android:strokeWidth="7"
+        android:pathData="M100,6A94,94 0,1 1,100 194A94,94 0,1 1,100 6Z" />
+    <!-- progress: from 12 o'clock clockwise, 250 degrees -->
+    <path android:strokeColor="#FF3AA0F0" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M100,6A94,94 0,1 1,11.67 132.15" />
+    <!-- "ke Sudirman" label -->
+    <path android:fillColor="#FFB4BAC6"
+        android:pathData="M75,46H125A4,4 0,0 1,125 54H75A4,4 0,0 1,75 46Z" />
+    <!-- big 7 -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="13" android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M72,70H106L86,124" />
+    <!-- "mnt" -->
+    <path android:fillColor="#FFB4BAC6"
+        android:pathData="M113,112H133A4,4 0,0 1,133 120H113A4,4 0,0 1,113 112Z" />
+    <!-- "Berangkat 12.27 · P2" -->
+    <path android:fillColor="#FFB4BAC6"
+        android:pathData="M60,136H140A4,4 0,0 1,140 144H60A4,4 0,0 1,60 136Z" />
+    <!-- "Lalu" pill -->
+    <path android:fillColor="#FF15171C"
+        android:pathData="M68,154H132A10,10 0,0 1,132 174H68A10,10 0,0 1,68 154Z" />
+    <path android:fillColor="#FF7D8594"
+        android:pathData="M78,161H122A3,3 0,0 1,122 167H78A3,3 0,0 1,78 161Z" />
 </vector>

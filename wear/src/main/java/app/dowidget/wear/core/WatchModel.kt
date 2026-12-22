@@ -36,7 +36,8 @@ object WatchModel {
         val prev = state.trains.filter { it.departAt <= now }.maxOfOrNull { it.departAt }
         val span = (t.departAt - (prev ?: (t.departAt - 15 * 60_000L))).coerceAtLeast(60_000L)
         val p = (1f - (t.departAt - now).toFloat() / span).coerceIn(0f, 1f)
-        val last = state.lastTrainAt != null && t.departAt >= state.lastTrainAt
+        val lastAt = state.lastTrainAt
+        val last = lastAt != null && t.departAt >= lastAt
         return Next(t, t.departAt - now, upcoming.drop(1), p, last)
     }
 

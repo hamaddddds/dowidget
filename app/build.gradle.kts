@@ -48,5 +48,8 @@ dependencies {
     implementation(libs.glance.appwidget)
     // Compiles the libraries' baseline profiles (Compose, Glance) at install, also for a sideloaded APK.
     implementation(libs.profileinstaller)
+    // Wear Data Layer: phone -> Galaxy Watch sync (app.dowidget.wear.WearSync).
+    implementation(libs.play.wearable)
+    implementation(libs.coroutines.play.services)
     debugImplementation(libs.compose.ui.tooling)
 }

@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import app.dowidget.data.DoData
 import app.dowidget.data.DoSync
+import app.dowidget.wear.WearSync
 import app.dowidget.widgets.WidgetUpdater
 import app.dowidget.widgets.makan.MakanReminders
 import app.dowidget.widgets.naik.NaikNotifier
@@ -29,6 +30,8 @@ class DoApp : Application() {
 
         // Every fresh snapshot the sync stores re-renders all widgets.
         DoData.onSnapshotUpdated = { ctx -> WidgetUpdater.updateAll(ctx) }
+        // Galaxy Watch: wraps the hook above (widgets first), sends state + Mode Naik over the Data Layer.
+        step("wear sync") { WearSync.install(this) }
 
         appScope.launch {
             // Each step is isolated so one failing piece never blocks the others.

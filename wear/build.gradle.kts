@@ -42,6 +42,8 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
+    implementation(libs.compose.animation)
+    implementation(libs.work.runtime)
     implementation(libs.wear.compose.foundation)
     implementation(libs.wear.compose.material3)
     implementation(libs.wear.compose.navigation)

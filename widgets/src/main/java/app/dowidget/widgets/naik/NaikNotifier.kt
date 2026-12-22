@@ -20,6 +20,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.dowidget.data.Departure
 import app.dowidget.data.TripStop
+import app.dowidget.data.watch.WatchHooks
 import app.dowidget.widgets.R
 import app.dowidget.widgets.krl.KrlFmt
 import app.dowidget.widgets.krl.openAppIntent
@@ -81,6 +82,7 @@ object NaikNotifier {
         save(app, Trip(departure.line, departure.lineColor, departure.platform, stops, demo = false, alerted = false))
         createChannel(app)
         render(app)
+        WatchHooks.onNaikStart?.invoke(app, departure, stops)
     }
 
     /** A fast fake trip Kranji to Sudirman, 10 s per station, to try Mode Naik from Setelan. */
@@ -104,6 +106,7 @@ object NaikNotifier {
             it.cancel(ID_ALERT)
         }
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        WatchHooks.onNaikStop?.invoke(app)
     }
 
     // ------------------------------------------------------------ render
