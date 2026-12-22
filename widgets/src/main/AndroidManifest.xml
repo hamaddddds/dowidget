@@ -5,5 +5,41 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/krl_widget_info" />
         </receiver>
+        <receiver android:name=".stack.TumpukPinReceiver" android:exported="true" android:label="Tumpuk">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tumpuk_widget_info" />
+        </receiver>
+        <receiver android:name=".payung.PayungWidgetReceiver" android:exported="true" android:label="Bawa Payung?">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/payung_widget_info" />
+        </receiver>
+        <receiver android:name=".tj.TjWidgetReceiver" android:exported="true" android:label="TransJakarta">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tj_widget_info" />
+        </receiver>
+        <receiver android:name=".makan.MakanWidgetReceiver" android:exported="true" android:label="Pengingat Makan">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/makan_widget_info" />
+        </receiver>
+        <receiver android:name=".ongkos.OngkosWidgetReceiver" android:exported="true" android:label="Ongkos">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ongkos_widget_info" />
+        </receiver>
+        <receiver android:name=".udara.UdaraWidgetReceiver" android:exported="true" android:label="Udara">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/udara_widget_info" />
+        </receiver>
+        <receiver android:name=".libur.LiburWidgetReceiver" android:exported="true" android:label="Tanggal Merah">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/libur_widget_info" />
+        </receiver>
+        <receiver android:name=".gempa.GempaWidgetReceiver" android:exported="true" android:label="Gempa">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/gempa_widget_info" />
+        </receiver>
+        <receiver android:name=".kartu.KartuWidgetReceiver" android:exported="true" android:label="Kartu Kamu">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kartu_widget_info" />
+        </receiver>
     </application>
 </manifest>

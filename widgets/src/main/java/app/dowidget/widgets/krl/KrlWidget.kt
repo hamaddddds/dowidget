@@ -1,26 +1,20 @@
 package app.dowidget.widgets.krl
 
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.glance.GlanceId
-import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.provideContent
-import androidx.glance.background
-import androidx.glance.layout.Box
-import androidx.glance.layout.fillMaxSize
 import androidx.glance.text.Text
-import androidx.compose.ui.graphics.Color
+import app.dowidget.data.WidgetSnapshot
+import app.dowidget.widgets.WidgetSize
 
-/** Placeholder; Agent 4 replaces this. */
+// STUB: Agent 4 replaces this file. Keep the class and function names.
 class KrlWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent {
-            Box(GlanceModifier.fillMaxSize().background(Color(0xFF0B78BD))) { Text("KRL") }
-        }
-    }
+    override suspend fun provideGlance(context: Context, id: GlanceId) { provideContent { Text("Krl") } }
 }
+class KrlWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = KrlWidget() }
 
-class KrlWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = KrlWidget()
-}
+@Composable
+fun KrlPreview(size: WidgetSize, snapshot: WidgetSnapshot, dark: Boolean) {}
