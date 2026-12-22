@@ -1,0 +1,109 @@
+> Task :data:preBuild UP-TO-DATE
+> Task :data:preReleaseBuild UP-TO-DATE
+> Task :wear:preBuild UP-TO-DATE
+> Task :wear:preReleaseBuild UP-TO-DATE
+> Task :data:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :data:mergeReleaseNativeLibs NO-SOURCE
+> Task :data:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :wear:mergeReleaseJniLibFolders
+> Task :data:generateReleaseResources UP-TO-DATE
+> Task :data:packageReleaseResources UP-TO-DATE
+> Task :data:processReleaseNavigationResources UP-TO-DATE
+> Task :data:parseReleaseLocalResources UP-TO-DATE
+> Task :data:generateReleaseRFile UP-TO-DATE
+> Task :data:compileReleaseKotlin UP-TO-DATE
+> Task :data:javaPreCompileRelease UP-TO-DATE
+> Task :data:compileReleaseJavaWithJavac NO-SOURCE
+> Task :data:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :data:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :data:compileReleaseLibraryResources UP-TO-DATE
+> Task :data:writeReleaseAarMetadata UP-TO-DATE
+> Task :data:extractDeepLinksRelease UP-TO-DATE
+> Task :data:processReleaseManifest UP-TO-DATE
+> Task :data:prepareReleaseArtProfile UP-TO-DATE
+> Task :data:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :wear:mergeReleaseNativeLibs
+> Task :data:generateReleaseAssets UP-TO-DATE
+> Task :data:mergeReleaseAssets UP-TO-DATE
+> Task :data:extractProguardFiles UP-TO-DATE
+> Task :data:bundleLibRuntimeToDirRelease
+> Task :data:generateReleaseLintVitalModel UP-TO-DATE
+
+> Task :wear:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :wear:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :wear:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :wear:checkReleaseDuplicateClasses
+> Task :data:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :data:prepareLintJarForPublish UP-TO-DATE
+> Task :wear:generateReleaseResources
+> Task :data:compressReleaseJavaRes UP-TO-DATE
+> Task :data:createFullJarRelease UP-TO-DATE
+> Task :data:generateReleaseLintModel UP-TO-DATE
+> Task :data:checkReleaseAarMetadata UP-TO-DATE
+> Task :data:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :data:extractReleaseAnnotations UP-TO-DATE
+> Task :data:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :data:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :data:mergeReleaseJavaResource UP-TO-DATE
+> Task :data:syncReleaseLibJars UP-TO-DATE
+> Task :data:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :data:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :wear:packageReleaseResources
+> Task :wear:processReleaseNavigationResources
+> Task :wear:javaPreCompileRelease FROM-CACHE
+> Task :wear:mapReleaseSourceSetPaths
+> Task :wear:compileReleaseNavigationResources FROM-CACHE
+> Task :wear:checkReleaseAarMetadata
+> Task :wear:parseReleaseLocalResources
+> Task :wear:createReleaseCompatibleScreenManifests
+> Task :wear:extractDeepLinksRelease FROM-CACHE
+> Task :wear:generateReleaseRFile
+> Task :wear:processReleaseMainManifest
+> Task :wear:mergeReleaseResources
+> Task :wear:processReleaseManifest
+> Task :wear:desugarReleaseFileDependencies FROM-CACHE
+> Task :wear:mergeReleaseStartupProfile
+> Task :wear:mergeExtDexRelease FROM-CACHE
+> Task :wear:generateReleaseAssets UP-TO-DATE
+> Task :wear:processReleaseManifestForPackage
+> Task :wear:mergeReleaseArtProfile
+> Task :wear:mergeReleaseAssets
+> Task :wear:compressReleaseAssets FROM-CACHE
+> Task :wear:extractReleaseVersionControlInfo
+> Task :wear:extractProguardFiles
+> Task :wear:collectReleaseDependencies
+> Task :wear:sdkReleaseDependencyData
+> Task :wear:validateSigningRelease
+> Task :wear:writeReleaseAppMetadata
+> Task :wear:writeReleaseSigningConfigVersions
+> Task :wear:processReleaseResources
+> Task :wear:optimizeReleaseResources
+
+> Task :wear:compileReleaseKotlin
+w: file:///home/runner/work/dowidget/dowidget/wear/src/main/java/app/dowidget/wear/tile/KrlTileLayout.kt:230:45 'constructor(): LayoutElementBuilders.Image.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/main/java/app/dowidget/wear/tile/KrlTileLayout.kt:231:22 'fun setResourceId(p0: String): LayoutElementBuilders.Image.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/main/java/app/dowidget/wear/tile/KrlTileLayout.kt:311:48 'static field TEXT_OVERFLOW_ELLIPSIZE_END: Int' is deprecated. Deprecated in Java.
+
+> Task :wear:compileReleaseJavaWithJavac NO-SOURCE
+> Task :wear:dexBuilderRelease
+> Task :wear:mergeReleaseGlobalSynthetics FROM-CACHE
+> Task :wear:generateReleaseLintVitalReportModel
+> Task :wear:compressReleaseJavaRes FROM-CACHE
+> Task :wear:mergeReleaseJavaResource
+> Task :wear:lintVitalAnalyzeRelease
+> Task :wear:lintVitalReportRelease
+> Task :wear:lintVitalRelease
+> Task :wear:mergeDexRelease
+> Task :wear:compileReleaseArtProfile
+> Task :wear:packageRelease
+> Task :wear:createReleaseApkListingFileRedirect
+> Task :wear:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/wear-1797925113249.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/dowidget/dowidget/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 37s
+83 actionable tasks: 40 executed, 9 from cache, 34 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html

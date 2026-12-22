@@ -1,0 +1,8 @@
+DoWidget watch renders: 53 ok, 0 failed, 0 skipped, 5s
+per group (ok/failed/skipped): complications 21/0/0, tiles 12/0/0, screens 20/0/0
+capture modes: {canvas=21, hw=32}  (hw = HardwareRenderer via PixelCopy, sw = View.draw fallback, canvas = mock face)
+qualifiers: w227dp-h227dp-round-watch-xhdpi; display 454x454 px, density 2.0, screenWidthDp 227, round true, uiMode 0x16
+canvas 454x454 px, black outside the circle, grey bezel ring; smoke cases are named _smoke
+
+notes:
+tiles renderer entry point: TileRenderer(Context, Executor, Consumer) + inflateAsync

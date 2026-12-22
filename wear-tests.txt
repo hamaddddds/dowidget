@@ -1,0 +1,1 @@
+<testsuite name="app.dowidget.wear.render.WearRenderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-22T07:39:23.489Z" hostname="ip-10-0-130-130" time="10.147"

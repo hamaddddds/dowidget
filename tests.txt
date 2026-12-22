@@ -1,0 +1,10 @@
+unit tests (:data, :widgets without renders): success
+app.dowidget.data.CardAndTripTest tests=9 failures=0 errors=0
+app.dowidget.data.CommuteParsersTest tests=9 failures=0 errors=0
+app.dowidget.data.DepartureFilterTest tests=5 failures=0 errors=0
+app.dowidget.data.ExtrasTest tests=7 failures=0 errors=0
+app.dowidget.data.nfc.KmtReaderTest tests=19 failures=0 errors=0
+app.dowidget.data.watch.WatchContractTest tests=4 failures=0 errors=0
+app.dowidget.widgets.krl.KrlModelTest tests=15 failures=0 errors=0
+app.dowidget.widgets.krl.KrlTickerTest tests=10 failures=0 errors=0
+

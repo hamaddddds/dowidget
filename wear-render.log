@@ -1,0 +1,97 @@
+> Task :data:preBuild UP-TO-DATE
+> Task :data:preDebugBuild UP-TO-DATE
+> Task :wear:preBuild UP-TO-DATE
+> Task :wear:preDebugBuild UP-TO-DATE
+> Task :data:generateDebugResources FROM-CACHE
+> Task :wear:generateDebugResources FROM-CACHE
+> Task :data:packageDebugResources FROM-CACHE
+> Task :data:processDebugNavigationResources FROM-CACHE
+> Task :data:parseDebugLocalResources FROM-CACHE
+> Task :data:generateDebugRFile FROM-CACHE
+> Task :wear:packageDebugResources
+> Task :data:compileDebugKotlin FROM-CACHE
+> Task :data:javaPreCompileDebug FROM-CACHE
+> Task :data:compileDebugJavaWithJavac NO-SOURCE
+> Task :data:compressDebugJavaRes FROM-CACHE
+> Task :data:mapDebugSourceSetPaths
+> Task :data:bundleLibRuntimeToJarDebug
+> Task :data:compileDebugLibraryResources FROM-CACHE
+> Task :data:bundleLibCompileToJarDebug
+> Task :data:writeDebugAarMetadata
+> Task :data:extractDeepLinksDebug FROM-CACHE
+> Task :data:processDebugManifest FROM-CACHE
+> Task :data:generateDebugAssets UP-TO-DATE
+> Task :data:mergeDebugAssets
+> Task :wear:processDebugNavigationResources FROM-CACHE
+> Task :wear:parseDebugLocalResources FROM-CACHE
+> Task :wear:generateDebugRFile FROM-CACHE
+> Task :wear:javaPreCompileDebug FROM-CACHE
+> Task :wear:mapDebugSourceSetPaths
+> Task :wear:checkDebugAarMetadata
+> Task :wear:compileDebugNavigationResources FROM-CACHE
+> Task :wear:createDebugCompatibleScreenManifests
+> Task :wear:extractDeepLinksDebug FROM-CACHE
+> Task :wear:processDebugMainManifest
+> Task :wear:processDebugManifest
+> Task :wear:preDebugUnitTestBuild UP-TO-DATE
+> Task :wear:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :wear:generateDebugAssets UP-TO-DATE
+> Task :wear:mergeDebugAssets
+> Task :wear:processDebugManifestForPackage
+> Task :wear:mergeDebugUnitTestManifest
+> Task :wear:processDebugUnitTestManifest
+> Task :wear:mergeDebugResources
+> Task :wear:processDebugResources
+> Task :wear:packageDebugUnitTestForUnitTest
+
+> Task :wear:compileDebugKotlin
+w: file:///home/runner/work/dowidget/dowidget/wear/src/main/java/app/dowidget/wear/tile/KrlTileLayout.kt:230:45 'constructor(): LayoutElementBuilders.Image.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/main/java/app/dowidget/wear/tile/KrlTileLayout.kt:231:22 'fun setResourceId(p0: String): LayoutElementBuilders.Image.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/main/java/app/dowidget/wear/tile/KrlTileLayout.kt:311:48 'static field TEXT_OVERFLOW_ELLIPSIZE_END: Int' is deprecated. Deprecated in Java.
+
+> Task :wear:compileDebugJavaWithJavac NO-SOURCE
+> Task :wear:compressDebugJavaRes FROM-CACHE
+> Task :wear:bundleDebugClassesToRuntimeJar
+> Task :wear:bundleDebugClassesToCompileJar
+
+> Task :wear:compileDebugUnitTestKotlin
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/TileInflater.kt:44:13 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderHarness.kt:79:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderHarness.kt:83:24 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderHarness.kt:84:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderHarness.kt:166:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderHarness.kt:169:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderTest.kt:46:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderTest.kt:60:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderTest.kt:67:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderTest.kt:146:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderTest.kt:178:58 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderTest.kt:215:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/dowidget/dowidget/wear/src/test/java/app/dowidget/wear/render/WearRenderTest.kt:216:9 Unused return value of 'runCatching'.
+
+> Task :wear:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :wear:compressDebugUnitTestJavaRes
+> Task :wear:extractDebugUnitTestJavaRes
+> Task :wear:generateDebugUnitTestConfig
+
+> Task :wear:testDebugUnitTest
+
+WearRenderTest > renderAll STANDARD_OUT
+    DoWidget watch renders: 53 ok, 0 failed, 0 skipped, 5s
+    per group (ok/failed/skipped): complications 21/0/0, tiles 12/0/0, screens 20/0/0
+    capture modes: {canvas=21, hw=32}  (hw = HardwareRenderer via PixelCopy, sw = View.draw fallback, canvas = mock face)
+    qualifiers: w227dp-h227dp-round-watch-xhdpi; display 454x454 px, density 2.0, screenWidthDp 227, round true, uiMode 0x16
+    canvas 454x454 px, black outside the circle, grey bezel ring; smoke cases are named _smoke
+
+    notes:
+    tiles renderer entry point: TileRenderer(Context, Executor, Consumer) + inflateAsync
+
+
+WearRenderTest > renderAll PASSED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/wearrender-1797925150734.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/dowidget/dowidget/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 24s
+46 actionable tasks: 26 executed, 20 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html

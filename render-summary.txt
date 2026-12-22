@@ -1,0 +1,4 @@
+render step: success
+app.dowidget.widgets.render.WidgetRenderTest tests=1 failures=0 errors=0
+
+no _summary.txt (render test did not run or crashed early; see render.log)

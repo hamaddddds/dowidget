@@ -1,0 +1,185 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :data:preBuild UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :widgets:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :design:preBuild UP-TO-DATE
+> Task :data:preReleaseBuild UP-TO-DATE
+> Task :widgets:preReleaseBuild UP-TO-DATE
+> Task :design:preReleaseBuild UP-TO-DATE
+> Task :design:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseJniLibFolders
+> Task :data:mergeReleaseJniLibFolders
+> Task :widgets:mergeReleaseJniLibFolders
+> Task :widgets:mergeReleaseNativeLibs NO-SOURCE
+> Task :data:mergeReleaseNativeLibs NO-SOURCE
+> Task :design:mergeReleaseNativeLibs NO-SOURCE
+> Task :widgets:copyReleaseJniLibsProjectOnly
+> Task :design:copyReleaseJniLibsProjectOnly
+> Task :data:copyReleaseJniLibsProjectOnly
+> Task :data:generateReleaseResources FROM-CACHE
+> Task :design:generateReleaseResources FROM-CACHE
+> Task :widgets:generateReleaseResources FROM-CACHE
+> Task :data:packageReleaseResources FROM-CACHE
+> Task :data:processReleaseNavigationResources FROM-CACHE
+> Task :widgets:packageReleaseResources FROM-CACHE
+> Task :widgets:processReleaseNavigationResources FROM-CACHE
+> Task :design:packageReleaseResources FROM-CACHE
+> Task :design:processReleaseNavigationResources FROM-CACHE
+> Task :design:parseReleaseLocalResources FROM-CACHE
+> Task :data:parseReleaseLocalResources FROM-CACHE
+> Task :widgets:parseReleaseLocalResources FROM-CACHE
+> Task :design:generateReleaseRFile FROM-CACHE
+> Task :widgets:generateReleaseRFile FROM-CACHE
+> Task :data:generateReleaseRFile FROM-CACHE
+> Task :widgets:javaPreCompileRelease FROM-CACHE
+> Task :app:checkReleaseDuplicateClasses
+> Task :widgets:prepareReleaseArtProfile
+> Task :design:compileReleaseKotlin FROM-CACHE
+> Task :design:javaPreCompileRelease FROM-CACHE
+> Task :design:compileReleaseJavaWithJavac NO-SOURCE
+> Task :data:compileReleaseKotlin FROM-CACHE
+> Task :data:javaPreCompileRelease FROM-CACHE
+> Task :widgets:writeReleaseAarMetadata
+> Task :data:compileReleaseJavaWithJavac NO-SOURCE
+> Task :design:mergeReleaseGeneratedProguardFiles
+> Task :design:exportReleaseConsumerProguardFiles
+> Task :data:mergeReleaseGeneratedProguardFiles
+> Task :app:mergeReleaseNativeLibs
+> Task :data:exportReleaseConsumerProguardFiles
+> Task :data:prepareReleaseArtProfile
+> Task :design:bundleLibCompileToJarRelease
+> Task :design:prepareReleaseArtProfile
+> Task :data:writeReleaseAarMetadata
+> Task :design:writeReleaseAarMetadata
+> Task :data:extractDeepLinksRelease FROM-CACHE
+> Task :design:extractDeepLinksRelease FROM-CACHE
+> Task :data:processReleaseManifest FROM-CACHE
+> Task :data:bundleLibCompileToJarRelease
+> Task :app:generateReleaseResources FROM-CACHE
+> Task :design:processReleaseManifest FROM-CACHE
+> Task :app:packageReleaseResources FROM-CACHE
+> Task :data:mapReleaseSourceSetPaths
+> Task :data:compileReleaseLibraryResources FROM-CACHE
+> Task :design:mapReleaseSourceSetPaths
+> Task :design:compileReleaseLibraryResources FROM-CACHE
+> Task :data:bundleLibRuntimeToJarRelease
+> Task :app:processReleaseNavigationResources FROM-CACHE
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :design:bundleLibRuntimeToJarRelease
+> Task :data:compressReleaseJavaRes FROM-CACHE
+> Task :data:generateReleaseAssets UP-TO-DATE
+> Task :app:parseReleaseLocalResources FROM-CACHE
+> Task :design:compressReleaseJavaRes FROM-CACHE
+> Task :design:generateReleaseAssets UP-TO-DATE
+> Task :data:mergeReleaseAssets
+> Task :app:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :design:mergeReleaseAssets
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:generateReleaseRFile FROM-CACHE
+> Task :design:createFullJarRelease
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :data:createFullJarRelease
+> Task :design:extractProguardFiles
+> Task :data:extractProguardFiles
+> Task :widgets:compileReleaseKotlin FROM-CACHE
+> Task :widgets:compileReleaseJavaWithJavac NO-SOURCE
+> Task :widgets:mergeReleaseGeneratedProguardFiles
+> Task :widgets:exportReleaseConsumerProguardFiles
+> Task :widgets:bundleLibCompileToJarRelease
+> Task :app:mergeReleaseArtProfile
+> Task :widgets:extractDeepLinksRelease FROM-CACHE
+> Task :widgets:processReleaseManifest FROM-CACHE
+> Task :widgets:mapReleaseSourceSetPaths
+> Task :widgets:compileReleaseLibraryResources FROM-CACHE
+> Task :widgets:bundleLibRuntimeToJarRelease
+> Task :widgets:compressReleaseJavaRes FROM-CACHE
+> Task :widgets:generateReleaseAssets UP-TO-DATE
+> Task :widgets:mergeReleaseAssets
+> Task :widgets:createFullJarRelease
+> Task :widgets:extractProguardFiles
+> Task :widgets:prepareLintJarForPublish
+> Task :app:compileReleaseKotlin FROM-CACHE
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:checkReleaseAarMetadata
+> Task :widgets:checkReleaseAarMetadata
+> Task :widgets:extractDeepLinksForAarRelease FROM-CACHE
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources FROM-CACHE
+> Task :design:generateReleaseLintModel
+> Task :data:generateReleaseLintModel
+> Task :data:prepareLintJarForPublish
+> Task :design:prepareLintJarForPublish
+> Task :app:mergeReleaseResources FROM-CACHE
+> Task :data:checkReleaseAarMetadata
+> Task :data:extractDeepLinksForAarRelease FROM-CACHE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :design:checkReleaseAarMetadata
+> Task :design:extractDeepLinksForAarRelease FROM-CACHE
+> Task :app:extractDeepLinksRelease FROM-CACHE
+> Task :app:processReleaseMainManifest
+> Task :widgets:extractReleaseAnnotations FROM-CACHE
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :design:extractReleaseAnnotations FROM-CACHE
+> Task :data:extractReleaseAnnotations FROM-CACHE
+> Task :data:mergeReleaseConsumerProguardFiles
+> Task :widgets:generateReleaseLintModel
+> Task :design:mergeReleaseConsumerProguardFiles
+> Task :widgets:mergeReleaseConsumerProguardFiles
+> Task :design:mergeReleaseJavaResource
+> Task :widgets:mergeReleaseJavaResource
+> Task :design:syncReleaseLibJars FROM-CACHE
+> Task :data:mergeReleaseJavaResource
+> Task :widgets:syncReleaseLibJars FROM-CACHE
+> Task :data:syncReleaseLibJars FROM-CACHE
+> Task :data:bundleReleaseLocalLintAar
+> Task :widgets:bundleReleaseLocalLintAar
+> Task :design:bundleReleaseLocalLintAar
+> Task :app:extractProguardFiles
+> Task :app:compressReleaseJavaRes FROM-CACHE
+> Task :data:lintVitalAnalyzeRelease FROM-CACHE
+> Task :data:writeReleaseLintModelMetadata
+> Task :widgets:writeReleaseLintModelMetadata
+> Task :design:lintVitalAnalyzeRelease FROM-CACHE
+> Task :design:writeReleaseLintModelMetadata
+> Task :data:generateReleaseLintVitalModel
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseJavaResource
+> Task :widgets:lintVitalAnalyzeRelease FROM-CACHE
+> Task :design:generateReleaseLintVitalModel
+> Task :widgets:generateReleaseLintVitalModel
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets FROM-CACHE
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:collectReleaseDependencies
+> Task :app:processReleaseResources
+> Task :app:sdkReleaseDependencyData
+> Task :app:expandReleaseArtProfileWildcards FROM-CACHE
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:produceReleaseComposeMapping FROM-CACHE
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping FROM-CACHE
+> Task :app:compileReleaseArtProfile FROM-CACHE
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797924995971.json
+
+BUILD SUCCESSFUL in 2m
+155 actionable tasks: 93 executed, 62 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
