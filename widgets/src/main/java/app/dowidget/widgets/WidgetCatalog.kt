@@ -1,6 +1,8 @@
 package app.dowidget.widgets
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import app.dowidget.data.WidgetSnapshot
 
@@ -8,6 +10,21 @@ import app.dowidget.data.WidgetSnapshot
 enum class WidgetSize(val label: String, val widthDp: Int, val heightDp: Int) {
     S1x1("1×1", 57, 57), S2x1("2×1", 130, 57), S2x2("2×2", 130, 130),
     S4x1("4×1", 276, 57), S4x2("4×2", 276, 130), S4x4("4×4", 276, 276),
+}
+
+val WidgetSize.dpSize: DpSize get() = DpSize(widthDp.dp, heightDp.dp)
+
+/** For SizeMode.Responsive(ResponsiveSizes). */
+val ResponsiveSizes: Set<DpSize> = WidgetSize.entries.map { it.dpSize }.toSet()
+
+/** Picks the design bucket for the room Glance gives (LocalSize.current). */
+fun bucketFor(size: DpSize): WidgetSize {
+    val wide = size.width >= 250.dp
+    return when {
+        size.height < 100.dp -> if (wide) WidgetSize.S4x1 else if (size.width >= 110.dp) WidgetSize.S2x1 else WidgetSize.S1x1
+        size.height < 240.dp -> if (wide) WidgetSize.S4x2 else if (size.width >= 110.dp) WidgetSize.S2x2 else WidgetSize.S1x1
+        else -> if (wide) WidgetSize.S4x4 else WidgetSize.S2x2
+    }
 }
 
 enum class WidgetCategory(val label: String) { Kereta("Kereta"), Cuaca("Cuaca"), Harian("Harian"), Uang("Uang"), Info("Info") }
